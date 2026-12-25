@@ -14,6 +14,11 @@ const CONFIG = {
     "Cuando todo afuera hace ruido, pensar en ti es ese refugio tibio donde siempre quiero quedarme.",
     "Prometo estar contigo en los días luminosos y también en las tormentas, cuidando siempre tu sonrisa."
   ],
+  albumQuote:
+    "No necesito mil palabras para explicar lo que siento; basta mirar estos instantes contigo para recordar que mi lugar favorito siempre es a tu lado.",
+  tvQuoteTop: "“You know where to find me, and I know where to look.”",
+  spotifyNote:
+    "Hasta la música sabe que encajamos, Daniela. Cada canción que compartimos se vuelve un pedacito nuestro.",
   secretWishMessage:
     "Si esta noche sonara Lovers Rock en la oscuridad, me recordaría exactamente a lo que siento contigo, Daniela: ese instante donde el mundo se apaga, el ruido desaparece y solo importa quedarme cerca de ti.\n\n" +
     "Porque amar de verdad no necesita promesas exageradas; basta con saber que cuando las luces bajan y el frío llega, tú eres el lugar al que siempre quiero volver. Si yo fuera la luna, solo te pediría que brilles conmigo para siempre.\n\n" +
@@ -48,7 +53,6 @@ const els = {
   letterShell: document.getElementById("letter-shell"),
   letterCard: document.getElementById("letter-card"),
   letterSheen: document.getElementById("letter-sheen"),
-  cardScanline: document.getElementById("card-scanline"),
   foldTop: document.getElementById("fold-top"),
   foldBottom: document.getElementById("fold-bottom"),
   creaseTop: document.getElementById("crease-top"),
@@ -57,29 +61,37 @@ const els = {
   hiddenNotes: document.getElementById("hidden-notes"),
   noteRevealBox: document.getElementById("note-reveal-box"),
   tactileStamps: document.getElementById("tactile-stamps"),
-  memoryCollage: document.getElementById("memory-collage"),
-  photoLightbox: document.getElementById("photo-lightbox"),
-  lightboxBackdrop: document.getElementById("lightbox-backdrop"),
-  lightboxFrame: document.getElementById("lightbox-frame"),
-  lightboxClose: document.getElementById("lightbox-close"),
-  lightboxImg: document.getElementById("lightbox-img"),
-  lightboxCaption: document.getElementById("lightbox-caption"),
   signatureBlock: document.getElementById("signature-block"),
   noxSvg: document.getElementById("nox-signature"),
   wishCtaWrap: document.getElementById("wish-cta-wrap"),
+  albumBtn: document.getElementById("album-btn"),
   wishBtn: document.getElementById("wish-btn"),
+  albumModal: document.getElementById("album-modal"),
+  albumBackdrop: document.getElementById("album-backdrop"),
+  albumScrollWrap: document.getElementById("album-scroll-wrap"),
+  albumCard: document.getElementById("album-card"),
+  albumClose: document.getElementById("album-close"),
+  albumQuote: document.getElementById("album-quote"),
   secretModal: document.getElementById("secret-modal"),
   secretScrollWrap: document.getElementById("secret-scroll-wrap"),
   secretCard: document.getElementById("secret-card"),
   secretSheen: document.getElementById("secret-sheen"),
   secretBackdrop: document.getElementById("secret-backdrop"),
   secretClose: document.getElementById("secret-close"),
+  tvQuoteTop: document.getElementById("tv-quote-top"),
+  spotifyNote: document.getElementById("spotify-note"),
   secretMessage: document.getElementById("secret-message"),
   tvFooterNote: document.getElementById("tv-footer-note"),
   robloxPolaroid: document.getElementById("roblox-polaroid"),
   vinylDisc: document.getElementById("vinyl-disc"),
   playerProgress: document.querySelector(".player-progress"),
   playerTimes: document.querySelectorAll(".player-times span"),
+  photoLightbox: document.getElementById("photo-lightbox"),
+  lightboxBackdrop: document.getElementById("lightbox-backdrop"),
+  lightboxFrame: document.getElementById("lightbox-frame"),
+  lightboxClose: document.getElementById("lightbox-close"),
+  lightboxImg: document.getElementById("lightbox-img"),
+  lightboxCaption: document.getElementById("lightbox-caption"),
   musicToggle: document.getElementById("music-toggle"),
   npTrack: document.getElementById("np-track"),
   audioCarta: document.getElementById("audio-carta"),
@@ -102,7 +114,6 @@ const state = {
   trailParticles: [],
   fxLoopRunning: false,
   lastTrailTime: 0,
-  noteDecodeTimer: null,
   audioCtx: null,
   analyser: null,
   freqData: null,
@@ -114,7 +125,7 @@ const state = {
   ripples: [],
   shootingStars: [],
   nextStarAt: 3500,
-  secretTextTween: null
+  activeAsciiTimers: new Map()
 };
 
 const ASCII_GLYPHS = [".", ":", "+", "*", "0", "1", "✦", "#"];
@@ -151,12 +162,9 @@ const SFX = {
     const noise = ctx.createBufferSource();
     noise.buffer = buf;
     const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(1650, now);
-    filter.Q.setValueAtTime(1.6, now);
+    filter.type = "bandpass"; filter.frequency.setValueAtTime(1650, now); filter.Q.setValueAtTime(1.6, now);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.16, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
     noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
     noise.start(now);
   },
@@ -172,13 +180,10 @@ const SFX = {
     const noise = ctx.createBufferSource();
     noise.buffer = buf;
     const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(520, now);
-    filter.frequency.exponentialRampToValueAtTime(1200, now + 0.35);
-    filter.Q.setValueAtTime(0.9, now);
+    filter.type = "bandpass"; filter.frequency.setValueAtTime(520, now);
+    filter.frequency.exponentialRampToValueAtTime(1200, now + 0.35); filter.Q.setValueAtTime(0.9, now);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.14);
+    gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.09, now + 0.14);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
     noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
     noise.start(now);
@@ -198,11 +203,9 @@ const SFX = {
     const noise = ctx.createBufferSource();
     noise.buffer = buf;
     const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(2200, now);
+    filter.type = "lowpass"; filter.frequency.setValueAtTime(2200, now);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+    gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
     noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
     noise.start(now);
   },
@@ -214,19 +217,92 @@ const SFX = {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.18);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+    osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.18);
+    gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
     osc.connect(gain); gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.3);
+    osc.start(now); osc.stop(now + 0.3);
   }
 };
 
 /* =========================================================
-   1. MOTOR UNIVERSAL DE EMPALME CONTINUO ASCII -> SÓLIDO
+   1. ANIMACIÓN DE LETRAS ESTILO DIGITALIZACIÓN ASCII (IGUAL QUE EL SOBRE)
+   Un frente vivo de caracteres ASCII (.,:+*01✦#) recorre y forma
+   cada letra hasta cristalizar en el mensaje real.
+   ========================================================= */
+function cancelAsciiText(container) {
+  const prev = state.activeAsciiTimers.get(container);
+  if (prev) {
+    cancelAnimationFrame(prev);
+    state.activeAsciiTimers.delete(container);
+  }
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function animateAsciiTextFormation(container, fullText, options = {}) {
+  const {
+    charsPerSecond = 58,
+    scrambleTail = 14,
+    isTv = false,
+    highlights = [],
+    onComplete = null
+  } = options;
+
+  cancelAsciiText(container);
+  container.innerHTML = "";
+
+  const total = fullText.length;
+  const startTime = performance.now();
+  const glyphClass = isTv ? "ascii-glyph-live is-tv" : "ascii-glyph-live";
+
+  function frame(now) {
+    const elapsedSec = (now - startTime) / 1000;
+    const lockedCount = Math.min(total, Math.floor(elapsedSec * charsPerSecond));
+    const headCount = Math.min(total, lockedCount + scrambleTail);
+
+    const lockedPart = escapeHtml(fullText.slice(0, lockedCount));
+
+    let scramblePart = "";
+    for (let i = lockedCount; i < headCount; i++) {
+      const ch = fullText[i];
+      if (ch === "\n" || ch === " ") {
+        scramblePart += ch;
+      } else {
+        scramblePart += ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
+      }
+    }
+
+    if (lockedCount < total) {
+      container.innerHTML =
+        lockedPart + (scramblePart ? `<span class="${glyphClass}">${escapeHtml(scramblePart)}</span>` : "");
+      const rafId = requestAnimationFrame(frame);
+      state.activeAsciiTimers.set(container, rafId);
+    } else {
+      state.activeAsciiTimers.delete(container);
+      let finalHtml = escapeHtml(fullText);
+      highlights.forEach((h) => {
+        finalHtml = finalHtml.replace(h.phrase, `<span class="${h.className}">${h.phrase}</span>`);
+      });
+      container.innerHTML = finalHtml;
+
+      if (highlights.length) {
+        container.querySelectorAll(".ink-underline, .ink-circle").forEach((el, idx) => {
+          setTimeout(() => el.classList.add("is-drawn"), 200 + idx * 360);
+        });
+      }
+      if (typeof onComplete === "function") onComplete();
+    }
+  }
+
+  const rafId = requestAnimationFrame(frame);
+  state.activeAsciiTimers.set(container, rafId);
+}
+
+/* =========================================================
+   2. MOTOR UNIVERSAL DE EMPALME CONTINUO ASCII -> SÓLIDO
    ========================================================= */
 function resizeFxCanvases() {
   els.fireCanvas.width = window.innerWidth;
@@ -268,10 +344,7 @@ function materializeElementSeamless(el, options = {}) {
   const addLine = (x1, y1, x2, y2, steps) => {
     for (let i = 0; i <= steps; i++) {
       const f = i / steps;
-      pts.push({
-        tx: x1 + (x2 - x1) * f + (Math.random() - 0.5) * 2.5,
-        ty: y1 + (y2 - y1) * f + (Math.random() - 0.5) * 2.5
-      });
+      pts.push({ tx: x1 + (x2 - x1) * f + (Math.random() - 0.5) * 2.5, ty: y1 + (y2 - y1) * f + (Math.random() - 0.5) * 2.5 });
     }
   };
 
@@ -291,12 +364,8 @@ function materializeElementSeamless(el, options = {}) {
     const angle = Math.random() * Math.PI * 2;
     const spread = 22 + Math.random() * 52;
     return {
-      sx: pt.tx + Math.cos(angle) * spread,
-      sy: pt.ty + Math.sin(angle) * spread,
-      tx: pt.tx,
-      ty: pt.ty,
-      vx: (Math.random() - 0.5) * 3.6,
-      vy: (Math.random() - 0.5) * 3.6 - 0.6,
+      sx: pt.tx + Math.cos(angle) * spread, sy: pt.ty + Math.sin(angle) * spread,
+      tx: pt.tx, ty: pt.ty, vx: (Math.random() - 0.5) * 3.6, vy: (Math.random() - 0.5) * 3.6 - 0.6,
       char: ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)],
       color: palette[Math.floor(Math.random() * palette.length)]
     };
@@ -305,21 +374,14 @@ function materializeElementSeamless(el, options = {}) {
   const wf = {
     particles,
     rect: { left: rect.left, right: rect.right, width: rect.width, top: clampedTop, bottom: clampedBottom },
-    t: 0,
-    dissolve: 0,
-    scanY: clampedTop,
-    scanColor: palette[0],
-    done: false
+    t: 0, dissolve: 0, scanY: clampedTop, scanColor: palette[0], done: false
   };
 
   state.wireframes.push(wf);
   ensureFxLoop();
 
   const tl = gsap.timeline({
-    onComplete: () => {
-      wf.done = true;
-      if (onDone) onDone();
-    }
+    onComplete: () => { wf.done = true; if (onDone) onDone(); }
   });
 
   tl.to(wf, { t: 1, duration: formDuration, ease: "power2.inOut" })
@@ -335,21 +397,14 @@ function spawnMagicTrail(x, y) {
   state.lastTrailTime = now;
 
   const isSecret = els.secretModal.classList.contains("is-open");
-  const palette = isSecret
-    ? ["#e84393", "#f58ec0", "#7aa2ff", "#ffffff"]
-    : ["#ebcc75", "#f6d98c", "#fff6d6", "#d89a42"];
+  const palette = isSecret ? ["#e84393", "#f58ec0", "#7aa2ff", "#ffffff"] : ["#ebcc75", "#f6d98c", "#fff6d6", "#d89a42"];
 
   for (let i = 0; i < 2; i++) {
     state.trailParticles.push({
-      x: x + (Math.random() - 0.5) * 10,
-      y: y + (Math.random() - 0.5) * 10,
-      vx: (Math.random() - 0.5) * 0.7,
-      vy: -0.4 - Math.random() * 0.8,
-      r: 1.3 + Math.random() * 2.2,
-      life: 1,
-      decay: 0.026 + Math.random() * 0.02,
-      color: palette[Math.floor(Math.random() * palette.length)],
-      isStar: Math.random() < 0.35
+      x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 0.7, vy: -0.4 - Math.random() * 0.8,
+      r: 1.3 + Math.random() * 2.2, life: 1, decay: 0.026 + Math.random() * 0.02,
+      color: palette[Math.floor(Math.random() * palette.length)], isStar: Math.random() < 0.35
     });
   }
   ensureFxLoop();
@@ -372,10 +427,7 @@ function runFxLoop() {
       const p = wf.particles[i];
       let cx = p.sx + (p.tx - p.sx) * ease;
       let cy = p.sy + (p.ty - p.sy) * ease;
-      if (wf.dissolve > 0) {
-        cx += p.vx * wf.dissolve * 16;
-        cy += p.vy * wf.dissolve * 16;
-      }
+      if (wf.dissolve > 0) { cx += p.vx * wf.dissolve * 16; cy += p.vy * wf.dissolve * 16; }
       if (Math.random() < 0.1 && wf.t < 0.9) p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
       ctx.fillStyle = p.color;
       ctx.globalAlpha = Math.max(0, (0.35 + ease * 0.65) * (1 - wf.dissolve));
@@ -395,22 +447,16 @@ function runFxLoop() {
 
   for (let i = state.trailParticles.length - 1; i >= 0; i--) {
     const t = state.trailParticles[i];
-    t.x += t.vx;
-    t.y += t.vy;
-    t.life -= t.decay;
+    t.x += t.vx; t.y += t.vy; t.life -= t.decay;
     if (t.life <= 0) { state.trailParticles.splice(i, 1); continue; }
     ctx.save();
     ctx.globalAlpha = t.life * 0.85;
-    ctx.fillStyle = t.color;
-    ctx.shadowColor = t.color;
-    ctx.shadowBlur = 8;
+    ctx.fillStyle = t.color; ctx.shadowColor = t.color; ctx.shadowBlur = 8;
     if (t.isStar) {
       ctx.font = `${Math.round(8 + t.r * 2)}px "JetBrains Mono", monospace`;
       ctx.fillText("✦", t.x, t.y);
     } else {
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, t.r * t.life, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(t.x, t.y, t.r * t.life, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -418,91 +464,6 @@ function runFxLoop() {
   ctx.globalAlpha = 1;
   if (state.wireframes.length > 0 || state.trailParticles.length > 0) requestAnimationFrame(runFxLoop);
   else state.fxLoopRunning = false;
-}
-
-/* =========================================================
-   2. NUEVO DISEÑO DE ANIMACIÓN DE LETRAS (TINTA FLUIDA + GLOW)
-   Pre-reserva el espacio exacto -> CERO saltos ni deformaciones.
-   ========================================================= */
-function buildFluidTextHTML(text, highlights = [], isNeon = false) {
-  const escapeHtml = (str) =>
-    str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-  const wrapWords = (segment) =>
-    segment
-      .split(/(\s+)/)
-      .map((token) => {
-        if (!token || /^\s+$/.test(token)) return token;
-        return `<span class="reveal-word${isNeon ? " is-neon" : ""}">${escapeHtml(token)}</span>`;
-      })
-      .join("");
-
-  const paragraphs = text.split(/\n\n+/);
-  return paragraphs
-    .map((para) => {
-      let pieces = [{ text: para, cls: null }];
-
-      highlights.forEach((h) => {
-        const next = [];
-        pieces.forEach((piece) => {
-          if (piece.cls || !piece.text.includes(h.phrase)) {
-            next.push(piece);
-          } else {
-            const parts = piece.text.split(h.phrase);
-            parts.forEach((part, idx) => {
-              if (part) next.push({ text: part, cls: null });
-              if (idx < parts.length - 1) next.push({ text: h.phrase, cls: h.className });
-            });
-          }
-        });
-        pieces = next;
-      });
-
-      const inner = pieces
-        .map((p) => (p.cls ? `<span class="${p.cls}">${wrapWords(p.text)}</span>` : wrapWords(p.text)))
-        .join("");
-
-      return `<p class="fluid-para">${inner}</p>`;
-    })
-    .join("");
-}
-
-function animateFluidText(container, text, options = {}) {
-  const {
-    highlights = [],
-    isNeon = false,
-    stagger = 0.048,
-    duration = 0.58,
-    onComplete = null
-  } = options;
-
-  container.innerHTML = buildFluidTextHTML(text, highlights, isNeon);
-  const words = container.querySelectorAll(".reveal-word");
-
-  const tl = gsap.timeline({
-    onComplete: () => {
-      container.querySelectorAll(".ink-underline, .ink-circle").forEach((el, idx) => {
-        setTimeout(() => el.classList.add("is-drawn"), 180 + idx * 360);
-      });
-      if (typeof onComplete === "function") onComplete();
-    }
-  });
-
-  tl.to(words, {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    duration,
-    stagger,
-    ease: "power2.out",
-    clearProps: "transform,filter"
-  });
-
-  if (isNeon) {
-    tl.to(words, { textShadow: "0 0 0px rgba(245, 142, 192, 0)", duration: 0.8, stagger: stagger * 0.7 }, 0.35);
-  }
-
-  return tl;
 }
 
 /* =========================================================
@@ -519,15 +480,11 @@ function initAudioAnalyser() {
   try {
     const ctx = new AudioCtx();
     const analyser = ctx.createAnalyser();
-    analyser.fftSize = 128;
-    analyser.smoothingTimeConstant = 0.82;
+    analyser.fftSize = 128; analyser.smoothingTimeConstant = 0.82;
     const src1 = ctx.createMediaElementSource(els.audioCarta);
     const src2 = ctx.createMediaElementSource(els.audioDeseo);
-    src1.connect(analyser);
-    src2.connect(analyser);
-    analyser.connect(ctx.destination);
-    state.audioCtx = ctx;
-    state.analyser = analyser;
+    src1.connect(analyser); src2.connect(analyser); analyser.connect(ctx.destination);
+    state.audioCtx = ctx; state.analyser = analyser;
     state.freqData = new Uint8Array(analyser.frequencyBinCount);
   } catch (_) {
     state.analyser = null;
@@ -554,9 +511,7 @@ function sampleAudioEnergy(timeMs) {
 function updateNowPlayingLabel(newLabel, isSideB = false) {
   els.musicToggle.classList.toggle("is-side-b", isSideB);
   gsap.to(els.npTrack, {
-    opacity: 0,
-    y: -4,
-    duration: 0.25,
+    opacity: 0, y: -4, duration: 0.25,
     onComplete: () => {
       els.npTrack.textContent = newLabel;
       gsap.fromTo(els.npTrack, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
@@ -565,7 +520,7 @@ function updateNowPlayingLabel(newLabel, isSideB = false) {
 }
 
 /* =========================================================
-   4. GIROSCOPIO SUAVE SOLO EN EL BRILLO (SIN DEFORMAR TARJETAS)
+   4. GIROSCOPIO SUAVE SOLO EN EL BRILLO
    ========================================================= */
 function enableGyroTilt() {
   if (state.gyroEnabled) return;
@@ -573,12 +528,9 @@ function enableGyroTilt() {
     state.gyroEnabled = true;
     window.addEventListener("deviceorientation", (evt) => {
       if (evt.gamma == null || evt.beta == null) return;
-      const gx = Math.max(-25, Math.min(25, evt.gamma)) / 25;
-      const gy = Math.max(-25, Math.min(25, evt.beta - 42)) / 25;
-      applySheenOnly(gx, gy);
+      applySheenOnly(Math.max(-25, Math.min(25, evt.gamma)) / 25, Math.max(-25, Math.min(25, evt.beta - 42)) / 25);
     }, { passive: true });
   };
-
   if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
     DeviceOrientationEvent.requestPermission().then((res) => { if (res === "granted") attach(); }).catch(() => {});
   } else if (typeof DeviceOrientationEvent !== "undefined") {
@@ -589,14 +541,10 @@ function enableGyroTilt() {
 function applySheenOnly(nx, ny) {
   state.tiltX += (nx - state.tiltX) * 0.14;
   state.tiltY += (ny - state.tiltY) * 0.14;
-  const sheenX = state.tiltX * 22;
-  const sheenY = state.tiltY * 22;
-  if (els.letterSheen && !els.letterShell.hidden) {
-    els.letterSheen.style.transform = `translate3d(${sheenX.toFixed(1)}%, ${sheenY.toFixed(1)}%, 0)`;
-  }
-  if (els.secretSheen && els.secretModal.classList.contains("is-open")) {
-    els.secretSheen.style.transform = `translate3d(${sheenX.toFixed(1)}%, ${sheenY.toFixed(1)}%, 0)`;
-  }
+  const sx = state.tiltX * 22;
+  const sy = state.tiltY * 22;
+  if (els.letterSheen && !els.letterShell.hidden) els.letterSheen.style.transform = `translate3d(${sx.toFixed(1)}%, ${sy.toFixed(1)}%, 0)`;
+  if (els.secretSheen && els.secretModal.classList.contains("is-open")) els.secretSheen.style.transform = `translate3d(${sx.toFixed(1)}%, ${sy.toFixed(1)}%, 0)`;
 }
 
 /* =========================================================
@@ -606,23 +554,17 @@ function startAsciiBackground() {
   const canvas = els.asciiCanvas;
   const ctx = canvas.getContext("2d");
   const chars = [".", "·", ":", "+", "*", "°", "✦"];
-  let w = 0;
-  let h = 0;
-  let drops = [];
+  let w = 0, h = 0, drops = [];
 
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
     const count = Math.min(130, Math.max(65, Math.floor((w * h) / 14000)));
     drops = Array.from({ length: count }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      vy: 0.16 + Math.random() * 0.35,
-      vx: (Math.random() - 0.5) * 0.18,
-      char: chars[Math.floor(Math.random() * chars.length)],
-      size: 10 + Math.random() * 6,
-      phase: Math.random() * Math.PI * 2,
-      baseAlpha: 0.1 + Math.random() * 0.24
+      x: Math.random() * w, y: Math.random() * h,
+      vy: 0.16 + Math.random() * 0.35, vx: (Math.random() - 0.5) * 0.18,
+      char: chars[Math.floor(Math.random() * chars.length)], size: 10 + Math.random() * 6,
+      phase: Math.random() * Math.PI * 2, baseAlpha: 0.1 + Math.random() * 0.24
     }));
   }
 
@@ -630,26 +572,17 @@ function startAsciiBackground() {
   window.addEventListener("resize", resize);
 
   const handlePointer = (x, y) => {
-    state.pointerX = x;
-    state.pointerY = y;
+    state.pointerX = x; state.pointerY = y;
     spawnMagicTrail(x, y);
-    if (!state.gyroEnabled) {
-      applySheenOnly((x / window.innerWidth - 0.5) * 1.4, (y / window.innerHeight - 0.5) * 1.4);
-    }
+    if (!state.gyroEnabled) applySheenOnly((x / window.innerWidth - 0.5) * 1.4, (y / window.innerHeight - 0.5) * 1.4);
   };
   window.addEventListener("mousemove", (e) => handlePointer(e.clientX, e.clientY));
-  window.addEventListener("touchmove", (e) => {
-    if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
+  window.addEventListener("touchmove", (e) => { if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 
   window.addEventListener("pointerdown", (e) => {
     state.ripples.push({
-      x: e.clientX,
-      y: e.clientY,
-      r: 8,
-      maxR: Math.min(260, Math.max(150, w * 0.34)),
-      alpha: 0.72,
-      isTv: els.secretModal.classList.contains("is-open")
+      x: e.clientX, y: e.clientY, r: 8, maxR: Math.min(260, Math.max(150, w * 0.34)),
+      alpha: 0.72, isTv: els.secretModal.classList.contains("is-open")
     });
   }, { passive: true });
 
@@ -658,11 +591,7 @@ function startAsciiBackground() {
     const startY = Math.random() * h * 0.38;
     const speed = 7.5 + Math.random() * 4.5;
     const angle = Math.PI * (0.16 + Math.random() * 0.12);
-    state.shootingStars.push({
-      x: startX, y: startY,
-      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-      len: 75 + Math.random() * 60, life: 1, decay: 0.018 + Math.random() * 0.01
-    });
+    state.shootingStars.push({ x: startX, y: startY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, len: 75 + Math.random() * 60, life: 1, decay: 0.018 + Math.random() * 0.01 });
   }
 
   function loop(now) {
@@ -675,13 +604,9 @@ function startAsciiBackground() {
     lantern.addColorStop(0, `rgba(235, 190, 115, ${(0.1 + beat * 0.1).toFixed(3)})`);
     lantern.addColorStop(0.5, `rgba(170, 95, 45, ${(0.045 + beat * 0.04).toFixed(3)})`);
     lantern.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = lantern;
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = lantern; ctx.fillRect(0, 0, w, h);
 
-    if (tNow > state.nextStarAt) {
-      spawnShootingStar();
-      state.nextStarAt = tNow + 6500 + Math.random() * 4500;
-    }
+    if (tNow > state.nextStarAt) { spawnShootingStar(); state.nextStarAt = tNow + 6500 + Math.random() * 4500; }
 
     for (let s = state.shootingStars.length - 1; s >= 0; s--) {
       const st = state.shootingStars[s];
@@ -694,73 +619,51 @@ function startAsciiBackground() {
       grad.addColorStop(0.35, `rgba(235, 204, 117, ${st.life * 0.65})`);
       grad.addColorStop(1, "rgba(235, 204, 117, 0)");
       ctx.save();
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.8;
-      ctx.lineCap = "round";
+      ctx.strokeStyle = grad; ctx.lineWidth = 1.8; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(st.x, st.y); ctx.lineTo(tailX, tailY); ctx.stroke();
-      ctx.fillStyle = `rgba(255, 252, 238, ${st.life})`;
-      ctx.shadowColor = "rgba(235, 204, 117, 0.9)";
-      ctx.shadowBlur = 10;
+      ctx.fillStyle = `rgba(255, 252, 238, ${st.life})`; ctx.shadowColor = "rgba(235, 204, 117, 0.9)"; ctx.shadowBlur = 10;
       ctx.beginPath(); ctx.arc(st.x, st.y, 2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
     for (let r = state.ripples.length - 1; r >= 0; r--) {
       const rp = state.ripples[r];
-      rp.r += 4.2;
-      rp.alpha = Math.max(0, 0.72 * (1 - rp.r / rp.maxR));
+      rp.r += 4.2; rp.alpha = Math.max(0, 0.72 * (1 - rp.r / rp.maxR));
       if (rp.r >= rp.maxR) { state.ripples.splice(r, 1); continue; }
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
       ctx.strokeStyle = rp.isTv ? `rgba(232, 67, 147, ${rp.alpha * 0.55})` : `rgba(235, 204, 117, ${rp.alpha * 0.48})`;
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
+      ctx.lineWidth = 1.3; ctx.stroke();
       ctx.restore();
     }
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     for (let i = 0; i < drops.length; i++) {
       const d = drops[i];
-      d.phase += 0.02 + beat * 0.015;
-      d.y += d.vy;
-      d.x += d.vx + Math.sin(d.phase) * 0.14;
-
+      d.phase += 0.02 + beat * 0.015; d.y += d.vy; d.x += d.vx + Math.sin(d.phase) * 0.14;
       let rippleBoost = 0;
       for (let r = 0; r < state.ripples.length; r++) {
         const rp = state.ripples[r];
-        const dx = d.x - rp.x;
-        const dy = d.y - rp.y;
-        const distR = Math.hypot(dx, dy);
+        const dx = d.x - rp.x, dy = d.y - rp.y, distR = Math.hypot(dx, dy);
         if (Math.abs(distR - rp.r) < 28 && distR > 1) {
           const force = (1 - Math.abs(distR - rp.r) / 28) * rp.alpha;
-          d.x += (dx / distR) * force * 2.4;
-          d.y += (dy / distR) * force * 2.4;
+          d.x += (dx / distR) * force * 2.4; d.y += (dy / distR) * force * 2.4;
           rippleBoost = Math.max(rippleBoost, force);
         }
       }
-
       if (d.y > h + 16) { d.y = -14; d.x = Math.random() * w; }
-      if (d.x < -16) d.x = w + 14;
-      if (d.x > w + 16) d.x = -14;
-
+      if (d.x < -16) d.x = w + 14; if (d.x > w + 16) d.x = -14;
       const dist = Math.hypot(d.x - state.pointerX, d.y - state.pointerY);
       const boost = Math.max(0, 1 - dist / 240);
       const twinkle = 0.65 + Math.sin(d.phase * 1.8) * 0.35;
       const alpha = Math.min(0.95, (d.baseAlpha + boost * 0.45 + beat * 0.25 + rippleBoost * 0.6) * twinkle);
-
       ctx.font = `${d.size}px "JetBrains Mono", monospace`;
-      ctx.fillStyle = boost > 0.22 || beat > 0.32 || rippleBoost > 0.15
-        ? `rgba(242, 208, 128, ${alpha})`
-        : `rgba(222, 203, 172, ${alpha})`;
+      ctx.fillStyle = boost > 0.22 || beat > 0.32 || rippleBoost > 0.15 ? `rgba(242, 208, 128, ${alpha})` : `rgba(222, 203, 172, ${alpha})`;
       ctx.fillText(d.char, d.x, d.y);
     }
 
     requestAnimationFrame(loop);
   }
-
   requestAnimationFrame(loop);
 }
 
@@ -774,13 +677,8 @@ function runSeamlessDigitization() {
   const H = (canvas.height = Math.max(220, Math.round(rect.height)));
   const ctx = canvas.getContext("2d");
 
-  const pad = 16;
-  const left = pad;
-  const right = W - pad;
-  const top = pad;
-  const bottom = H - pad;
-  const midX = W / 2;
-  const midY = top + (bottom - top) * 0.54;
+  const pad = 16, left = pad, right = W - pad, top = pad, bottom = H - pad;
+  const midX = W / 2, midY = top + (bottom - top) * 0.54;
 
   const targets = [];
   function sampleSegment(x1, y1, x2, y2, steps, color) {
@@ -800,8 +698,8 @@ function runSeamlessDigitization() {
   sampleSegment(right, bottom, midX + 24, midY - 10, 18, "#b89b6e");
 
   const particles = targets.map((t) => ({
-    sx: Math.random() * W, sy: Math.random() * H,
-    tx: t.tx, ty: t.ty, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4,
+    sx: Math.random() * W, sy: Math.random() * H, tx: t.tx, ty: t.ty,
+    vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4,
     color: t.color, char: ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)]
   }));
 
@@ -813,9 +711,7 @@ function runSeamlessDigitization() {
   ];
 
   els.terminalBody.innerHTML = "";
-  codeLines.forEach((line, idx) => {
-    setTimeout(() => { els.terminalBody.innerHTML += (idx > 0 ? "\n" : "") + line; }, idx * 480);
-  });
+  codeLines.forEach((line, idx) => { setTimeout(() => { els.terminalBody.innerHTML += (idx > 0 ? "\n" : "") + line; }, idx * 480); });
 
   const anim = { t: 0, dissolve: 0, scanY: top - 10 };
   let active = true;
@@ -824,18 +720,14 @@ function runSeamlessDigitization() {
     if (!active) return;
     ctx.clearRect(0, 0, W, H);
     ctx.font = '11px "JetBrains Mono", monospace';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const ease = 1 - Math.pow(1 - anim.t, 3);
       let cx = p.sx + (p.tx - p.sx) * ease;
       let cy = p.sy + (p.ty - p.sy) * ease;
-      if (anim.dissolve > 0) {
-        cx += p.vx * anim.dissolve * 18;
-        cy += p.vy * anim.dissolve * 18 - anim.dissolve * 10;
-      }
+      if (anim.dissolve > 0) { cx += p.vx * anim.dissolve * 18; cy += p.vy * anim.dissolve * 18 - anim.dissolve * 10; }
       if (Math.random() < 0.08 && anim.t < 0.88) p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
       ctx.fillStyle = p.color;
       ctx.globalAlpha = Math.max(0, (0.35 + ease * 0.65) * (1 - anim.dissolve));
@@ -844,12 +736,9 @@ function runSeamlessDigitization() {
 
     if (anim.t > 0.2 && anim.dissolve < 0.25) {
       const grad = ctx.createLinearGradient(left, anim.scanY, right, anim.scanY);
-      grad.addColorStop(0, "rgba(235, 204, 117, 0)");
-      grad.addColorStop(0.5, "rgba(235, 204, 117, 0.7)");
-      grad.addColorStop(1, "rgba(235, 204, 117, 0)");
+      grad.addColorStop(0, "rgba(235, 204, 117, 0)"); grad.addColorStop(0.5, "rgba(235, 204, 117, 0.7)"); grad.addColorStop(1, "rgba(235, 204, 117, 0)");
       ctx.globalAlpha = 1 - anim.dissolve * 4;
-      ctx.fillStyle = grad;
-      ctx.fillRect(left - 6, anim.scanY, right - left + 12, 2.5);
+      ctx.fillStyle = grad; ctx.fillRect(left - 6, anim.scanY, right - left + 12, 2.5);
     }
 
     ctx.globalAlpha = 1;
@@ -866,38 +755,21 @@ function runSeamlessDigitization() {
   tl.to(anim, { t: 1, duration: 2.2, ease: "power2.inOut" })
     .to(anim, { scanY: bottom + 8, duration: 1.45, ease: "sine.inOut" }, 0.55)
     .to(els.envelope, { opacity: 1, duration: 0.85, ease: "power2.out" }, "-=0.35")
-    .to(anim, {
-      dissolve: 1,
-      duration: 0.75,
-      ease: "power2.out",
-      onComplete: () => { active = false; els.digitizeCanvas.style.display = "none"; }
-    }, "<0.15")
-    .fromTo(
-      els.waxSeal,
-      { opacity: 0, scale: 2.35, y: -14 },
-      {
-        opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "power4.in",
-        onComplete: () => {
-          const r = els.waxSeal.getBoundingClientRect();
-          const cx = r.left + r.width / 2;
-          const cy = r.top + r.height / 2;
-          spawnFireAt(cx, cy, 10);
-          emitGoldSparkles(cx, cy, 18);
-          haptic([24, 30, 14]);
-          gsap.fromTo(els.envelope, { scale: 0.985 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.5)" });
-        }
-      },
-      "-=0.35"
-    )
-    .to(els.codeTerminal, {
-      opacity: 0, y: 16, height: 0, marginTop: 0, duration: 0.55, ease: "power2.inOut",
-      onComplete: () => { els.codeTerminal.style.display = "none"; }
-    }, "+=0.1")
+    .to(anim, { dissolve: 1, duration: 0.75, ease: "power2.out", onComplete: () => { active = false; els.digitizeCanvas.style.display = "none"; } }, "<0.15")
+    .fromTo(els.waxSeal, { opacity: 0, scale: 2.35, y: -14 }, {
+      opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "power4.in",
+      onComplete: () => {
+        const r = els.waxSeal.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        spawnFireAt(cx, cy, 10); emitGoldSparkles(cx, cy, 18); haptic([24, 30, 14]);
+        gsap.fromTo(els.envelope, { scale: 0.985 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.5)" });
+      }
+    }, "-=0.35")
+    .to(els.codeTerminal, { opacity: 0, y: 16, height: 0, marginTop: 0, duration: 0.55, ease: "power2.inOut", onComplete: () => { els.codeTerminal.style.display = "none"; } }, "+=0.1")
     .to(els.envelopeHint, {
       opacity: 1, y: 0, duration: 0.65, ease: "power2.out",
       onComplete: () => {
-        state.sealReady = true;
-        els.waxSeal.disabled = false;
+        state.sealReady = true; els.waxSeal.disabled = false;
         gsap.to(els.waxSeal, { scale: 1.05, duration: 1.45, repeat: -1, yoyo: true, ease: "sine.inOut" });
         gsap.to(els.envelopeWrapper, { y: -6, duration: 2.6, repeat: -1, yoyo: true, ease: "sine.inOut" });
       }
@@ -910,27 +782,18 @@ function runSeamlessDigitization() {
 function spawnFireAt(x, y, intensity = 5) {
   state.fireParticles.push({ type: "glow", x, y, vx: 0, vy: 0, size: 24 + Math.random() * 12, life: 1, decay: 0.08 });
   if (Math.random() < 0.65) {
-    state.fireParticles.push({
-      type: "smoke", x: x + (Math.random() - 0.5) * 6, y: y - 4,
-      vx: (Math.random() - 0.5) * 0.55, vy: -(0.7 + Math.random() * 0.9),
-      size: 6 + Math.random() * 6, life: 1, decay: 0.014 + Math.random() * 0.01
-    });
+    state.fireParticles.push({ type: "smoke", x: x + (Math.random() - 0.5) * 6, y: y - 4, vx: (Math.random() - 0.5) * 0.55, vy: -(0.7 + Math.random() * 0.9), size: 6 + Math.random() * 6, life: 1, decay: 0.014 + Math.random() * 0.01 });
   }
   for (let i = 0; i < intensity; i++) {
     const isEmber = Math.random() < 0.36;
     state.fireParticles.push({
-      type: isEmber ? "ember" : "flame",
-      x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 4,
-      vx: (Math.random() - 0.5) * (isEmber ? 2.0 : 0.95),
-      vy: -(isEmber ? 1.5 + Math.random() * 2.4 : 1.0 + Math.random() * 1.7),
-      size: isEmber ? 1.5 + Math.random() * 2.3 : 3.8 + Math.random() * 5.8,
-      life: 1, decay: isEmber ? 0.017 + Math.random() * 0.02 : 0.036 + Math.random() * 0.03
+      type: isEmber ? "ember" : "flame", x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 4,
+      vx: (Math.random() - 0.5) * (isEmber ? 2.0 : 0.95), vy: -(isEmber ? 1.5 + Math.random() * 2.4 : 1.0 + Math.random() * 1.7),
+      size: isEmber ? 1.5 + Math.random() * 2.3 : 3.8 + Math.random() * 5.8, life: 1,
+      decay: isEmber ? 0.017 + Math.random() * 0.02 : 0.036 + Math.random() * 0.03
     });
   }
-  if (!state.fireLoopRunning) {
-    state.fireLoopRunning = true;
-    runFireLoop();
-  }
+  if (!state.fireLoopRunning) { state.fireLoopRunning = true; runFireLoop(); }
 }
 
 function runFireLoop() {
@@ -945,13 +808,11 @@ function runFireLoop() {
     if (p.type === "smoke") {
       const r = p.size * (1.8 - p.life * 0.8);
       const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r);
-      grad.addColorStop(0, `rgba(65, 48, 38, ${p.life * 0.22})`);
-      grad.addColorStop(1, "rgba(45, 34, 28, 0)");
+      grad.addColorStop(0, `rgba(65, 48, 38, ${p.life * 0.22})`); grad.addColorStop(1, "rgba(45, 34, 28, 0)");
       ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     } else {
       const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
-      grad.addColorStop(0, `rgba(255, 145, 35, ${p.life * 0.24})`);
-      grad.addColorStop(1, "rgba(255, 90, 10, 0)");
+      grad.addColorStop(0, `rgba(255, 145, 35, ${p.life * 0.24})`); grad.addColorStop(1, "rgba(255, 90, 10, 0)");
       ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
     }
   }
@@ -961,8 +822,7 @@ function runFireLoop() {
     if (p.type !== "flame" && p.type !== "ember") continue;
     p.x += p.vx + Math.sin(p.life * 14) * 0.25; p.y += p.vy; p.life -= p.decay;
     if (p.life <= 0) { state.fireParticles.splice(i, 1); continue; }
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
     if (p.type === "ember") {
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, ${Math.floor(130 + p.life * 115)}, 42, ${p.life})`;
@@ -970,10 +830,8 @@ function runFireLoop() {
     } else {
       const r = p.size * (0.5 + p.life * 0.72);
       const grad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, r);
-      grad.addColorStop(0, `rgba(255, 252, 220, ${p.life})`);
-      grad.addColorStop(0.35, `rgba(255, 178, 36, ${p.life * 0.92})`);
-      grad.addColorStop(0.7, `rgba(232, 78, 12, ${p.life * 0.55})`);
-      grad.addColorStop(1, "rgba(130, 10, 0, 0)");
+      grad.addColorStop(0, `rgba(255, 252, 220, ${p.life})`); grad.addColorStop(0.35, `rgba(255, 178, 36, ${p.life * 0.92})`);
+      grad.addColorStop(0.7, `rgba(232, 78, 12, ${p.life * 0.55})`); grad.addColorStop(1, "rgba(130, 10, 0, 0)");
       ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
@@ -1013,53 +871,35 @@ function animateFireSignature(onComplete) {
   tl.to(els.signatureBlock, { opacity: 1, duration: 0.45, ease: "power2.out" });
 
   inkPaths.forEach((inkPath, idx) => {
-    const emberPath = emberPaths[idx];
-    const sheenPath = sheenPaths[idx];
-    const len = inkPath.getTotalLength();
-    const proxy = { p: 0 };
-
-    tl.to(
-      proxy,
-      {
-        p: 1, duration: durations[idx], ease: idx === 2 ? "power2.inOut" : "power1.inOut",
-        onStart: () => { haptic(12); SFX.fireCrackle(durations[idx]); },
-        onUpdate: () => {
-          const offset = len * (1 - proxy.p);
-          inkPath.style.strokeDashoffset = `${offset}`;
-          emberPath.style.strokeDashoffset = `${offset}`;
-          sheenPath.style.strokeDashoffset = `${offset}`;
-          const screenPt = getSvgPointInViewport(inkPath, len * proxy.p);
-          if (screenPt) spawnFireAt(screenPt.x, screenPt.y, 5);
-        }
-      },
-      idx === 0 ? "+=0.05" : "-=0.08"
-    );
+    const emberPath = emberPaths[idx], sheenPath = sheenPaths[idx], len = inkPath.getTotalLength(), proxy = { p: 0 };
+    tl.to(proxy, {
+      p: 1, duration: durations[idx], ease: idx === 2 ? "power2.inOut" : "power1.inOut",
+      onStart: () => { haptic(12); SFX.fireCrackle(durations[idx]); },
+      onUpdate: () => {
+        const offset = len * (1 - proxy.p);
+        inkPath.style.strokeDashoffset = `${offset}`;
+        emberPath.style.strokeDashoffset = `${offset}`;
+        sheenPath.style.strokeDashoffset = `${offset}`;
+        const screenPt = getSvgPointInViewport(inkPath, len * proxy.p);
+        if (screenPt) spawnFireAt(screenPt.x, screenPt.y, 5);
+      }
+    }, idx === 0 ? "+=0.05" : "-=0.08");
   });
 
-  tl.to(emberPaths, {
-    opacity: 0.14, duration: 1.5, ease: "power2.out",
-    onComplete: () => { state.signatureDone = true; }
-  });
+  tl.to(emberPaths, { opacity: 0.14, duration: 1.5, ease: "power2.out", onComplete: () => { state.signatureDone = true; } });
 }
 
 function reigniteNoxEmbers() {
   if (!state.signatureDone) return;
   const inkPaths = els.noxSvg.querySelectorAll(".sig-path");
   const emberPaths = els.noxSvg.querySelectorAll(".sig-ember");
-  haptic([14, 24, 14]);
-  SFX.fireCrackle(1.25);
-
+  haptic([14, 24, 14]); SFX.fireCrackle(1.25);
   gsap.killTweensOf(emberPaths);
   gsap.fromTo(emberPaths, { opacity: 0.95 }, { opacity: 0.14, duration: 2.0, ease: "power2.out" });
-
   let bursts = 0;
   const timer = setInterval(() => {
     bursts++;
-    inkPaths.forEach((p) => {
-      const len = p.getTotalLength();
-      const pt = getSvgPointInViewport(p, Math.random() * len);
-      if (pt) spawnFireAt(pt.x, pt.y, 4);
-    });
+    inkPaths.forEach((p) => { const pt = getSvgPointInViewport(p, Math.random() * p.getTotalLength()); if (pt) spawnFireAt(pt.x, pt.y, 4); });
     if (bursts >= 12) clearInterval(timer);
   }, 110);
 }
@@ -1076,45 +916,33 @@ function startInitialAudio() {
   els.audioCarta.volume = 0;
   const playPromise = els.audioCarta.play();
   if (playPromise && typeof playPromise.then === "function") {
-    playPromise
-      .then(() => {
-        state.isPaused = false;
-        updateMusicButtonUI();
-        gsap.to(els.audioCarta, { volume: CONFIG.targetVolume, duration: CONFIG.fadeInSeconds, ease: "power2.out" });
-      })
-      .catch(() => { state.isPaused = true; updateMusicButtonUI(); });
+    playPromise.then(() => {
+      state.isPaused = false; updateMusicButtonUI();
+      gsap.to(els.audioCarta, { volume: CONFIG.targetVolume, duration: CONFIG.fadeInSeconds, ease: "power2.out" });
+    }).catch(() => { state.isPaused = true; updateMusicButtonUI(); });
   }
 }
 
 function crossfadeToWishAudio() {
   if (state.activeAudio === els.audioDeseo) return;
-  const outgoing = els.audioCarta;
-  const incoming = els.audioDeseo;
+  const outgoing = els.audioCarta, incoming = els.audioDeseo;
   state.activeAudio = incoming;
   updateNowPlayingLabel(CONFIG.trackNames.track2, true);
 
-  if (state.isPaused) {
-    outgoing.pause();
-    incoming.volume = CONFIG.targetVolume;
-    return;
-  }
-
+  if (state.isPaused) { outgoing.pause(); incoming.volume = CONFIG.targetVolume; return; }
   incoming.volume = 0;
   const playPromise = incoming.play();
   if (playPromise && typeof playPromise.then === "function") {
-    playPromise
-      .then(() => {
-        gsap.to(outgoing, { volume: 0, duration: CONFIG.crossfadeSeconds, ease: "power2.inOut", onComplete: () => outgoing.pause() });
-        gsap.to(incoming, { volume: CONFIG.targetVolume, duration: CONFIG.crossfadeSeconds, ease: "power2.inOut" });
-      })
-      .catch(() => {});
+    playPromise.then(() => {
+      gsap.to(outgoing, { volume: 0, duration: CONFIG.crossfadeSeconds, ease: "power2.inOut", onComplete: () => outgoing.pause() });
+      gsap.to(incoming, { volume: CONFIG.targetVolume, duration: CONFIG.crossfadeSeconds, ease: "power2.inOut" });
+    }).catch(() => {});
   }
 }
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
@@ -1150,9 +978,7 @@ function emitGoldSparkles(x, y, count = 14) {
     dot.style.width = `${size}px`; dot.style.height = `${size}px`;
     dot.style.left = `${x}px`; dot.style.top = `${y}px`;
     els.sparkleLayer.appendChild(dot);
-
-    const angle = Math.random() * Math.PI * 2;
-    const distance = 26 + Math.random() * 64;
+    const angle = Math.random() * Math.PI * 2, distance = 26 + Math.random() * 64;
     gsap.fromTo(dot, { scale: 0.2, opacity: 1 }, {
       x: Math.cos(angle) * distance, y: Math.sin(angle) * distance - 16,
       scale: 0, opacity: 0, duration: 0.72 + Math.random() * 0.5, ease: "power2.out",
@@ -1165,10 +991,8 @@ function spawnFloatingPhrase(x, y, text, isTv = false) {
   const pill = document.createElement("span");
   pill.className = isTv ? "floating-phrase is-tv" : "floating-phrase";
   pill.textContent = text;
-  pill.style.left = `${x}px`;
-  pill.style.top = `${y - 12}px`;
+  pill.style.left = `${x}px`; pill.style.top = `${y - 12}px`;
   els.sparkleLayer.appendChild(pill);
-
   gsap.fromTo(pill, { opacity: 0, y: 6, scale: 0.85 }, {
     opacity: 1, y: -36, scale: 1, duration: 0.65, ease: "power2.out",
     onComplete: () => {
@@ -1191,33 +1015,11 @@ function animateStickerCreation() {
   document.querySelectorAll(".sticker-cat-top, .sticker-cat-music").forEach((st, idx) => {
     setTimeout(() => {
       materializeElementSeamless(st, {
-        palette: ["#ebcc75", "#e84393", "#e6d2ad"],
-        density: 9, formDuration: 0.58, dissolveDuration: 0.45,
+        palette: ["#ebcc75", "#e84393", "#e6d2ad"], density: 9, formDuration: 0.58, dissolveDuration: 0.45,
         onDone: () => st.classList.add("is-alive")
       });
     }, idx * 320);
   });
-}
-
-function decodeAsciiText(targetEl, finalText) {
-  if (state.noteDecodeTimer) clearInterval(state.noteDecodeTimer);
-  let frame = 0;
-  const totalFrames = Math.min(34, Math.max(18, Math.floor(finalText.length * 0.42)));
-
-  state.noteDecodeTimer = setInterval(() => {
-    frame++;
-    const revealCount = Math.floor((frame / totalFrames) * finalText.length);
-    let out = "";
-    for (let i = 0; i < finalText.length; i++) {
-      const ch = finalText[i];
-      out += i < revealCount || ch === " " ? ch : ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
-    }
-    targetEl.textContent = `“${out}”`;
-    if (frame >= totalFrames) {
-      clearInterval(state.noteDecodeTimer);
-      targetEl.textContent = `“${finalText}”`;
-    }
-  }, 26);
 }
 
 function bindInteractiveDecorations() {
@@ -1238,14 +1040,11 @@ function bindInteractiveDecorations() {
   document.querySelectorAll(".tactile-stamp, .tactile-stamp-tv").forEach((btn) => {
     btn.addEventListener("click", (evt) => {
       const rect = btn.getBoundingClientRect();
-      const x = evt.clientX || rect.left + rect.width / 2;
-      const y = evt.clientY || rect.top + rect.height / 2;
+      const x = evt.clientX || rect.left + rect.width / 2, y = evt.clientY || rect.top + rect.height / 2;
       const isTv = btn.classList.contains("tactile-stamp-tv");
       gsap.fromTo(btn, { scale: 0.86 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.45)" });
       spawnFloatingPhrase(x, y, btn.dataset.phrase || "siempre tú ♡", isTv);
-      emitGoldSparkles(x, y, 12);
-      haptic(10);
-      SFX.chime(isTv ? 840 : 680);
+      emitGoldSparkles(x, y, 12); haptic(10); SFX.chime(isTv ? 840 : 680);
     });
   });
 
@@ -1258,41 +1057,38 @@ function bindInteractiveDecorations() {
 
       els.noteRevealBox.hidden = false;
       els.noteRevealBox.style.opacity = "0";
-      els.noteRevealBox.textContent = `“${CONFIG.hiddenNotes[idx]}”`;
+      els.noteRevealBox.innerHTML = "";
 
       materializeElementSeamless(els.noteRevealBox, {
-        palette: ["#ebcc75", "#c83b4e", "#e6d2ad"],
-        density: 16, formDuration: 0.42, dissolveDuration: 0.4,
-        onSolidify: () => decodeAsciiText(els.noteRevealBox, CONFIG.hiddenNotes[idx])
+        palette: ["#ebcc75", "#c83b4e", "#e6d2ad"], density: 16, formDuration: 0.4, dissolveDuration: 0.38,
+        onSolidify: () => {
+          animateAsciiTextFormation(els.noteRevealBox, `“${CONFIG.hiddenNotes[idx]}”`, {
+            charsPerSecond: 68, scrambleTail: 12, isTv: false
+          });
+        }
       });
 
       emitGoldSparkles(evt.clientX || btn.getBoundingClientRect().left + 30, evt.clientY || btn.getBoundingClientRect().top, 12);
-      haptic(12);
-      SFX.chime(600 + idx * 90);
+      haptic(12); SFX.chime(600 + idx * 90);
     });
   });
 
-  // Polaroid volteable en 3D (clic o teclado)
   const togglePolaroid = (evt) => {
     const flipped = els.robloxPolaroid.classList.toggle("is-flipped");
     els.robloxPolaroid.setAttribute("aria-pressed", String(flipped));
     const rect = els.robloxPolaroid.getBoundingClientRect();
     emitGoldSparkles(evt && evt.clientX ? evt.clientX : rect.left + rect.width / 2, evt && evt.clientY ? evt.clientY : rect.top + rect.height / 2, 14);
-    haptic(12);
-    SFX.paperUnfold();
+    haptic(12); SFX.paperUnfold();
   };
   els.robloxPolaroid.addEventListener("click", togglePolaroid);
-  els.robloxPolaroid.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePolaroid(); }
-  });
+  els.robloxPolaroid.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); togglePolaroid(); } });
 
   function openLightbox(src, caption) {
     els.lightboxImg.src = src;
     els.lightboxCaption.textContent = caption || "";
     els.photoLightbox.classList.add("is-open");
     els.photoLightbox.setAttribute("aria-hidden", "false");
-    haptic(10);
-    SFX.paperUnfold();
+    haptic(10); SFX.paperUnfold();
     gsap.to(els.photoLightbox, { opacity: 1, duration: 0.35, ease: "power2.out" });
     gsap.fromTo(els.lightboxFrame, { scale: 0.86, y: 18 }, { scale: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" });
   }
@@ -1301,10 +1097,7 @@ function bindInteractiveDecorations() {
     gsap.to(els.lightboxFrame, { scale: 0.9, y: 12, duration: 0.25, ease: "power2.in" });
     gsap.to(els.photoLightbox, {
       opacity: 0, duration: 0.28, ease: "power2.in",
-      onComplete: () => {
-        els.photoLightbox.classList.remove("is-open");
-        els.photoLightbox.setAttribute("aria-hidden", "true");
-      }
+      onComplete: () => { els.photoLightbox.classList.remove("is-open"); els.photoLightbox.setAttribute("aria-hidden", "true"); }
     });
   }
 
@@ -1316,9 +1109,7 @@ function bindInteractiveDecorations() {
   els.lightboxBackdrop.addEventListener("click", closeLightbox);
   els.noxSvg.addEventListener("click", reigniteNoxEmbers);
 
-  if (els.vinylDisc) {
-    els.vinylDisc.addEventListener("click", () => { haptic(10); toggleMusic(); });
-  }
+  if (els.vinylDisc) els.vinylDisc.addEventListener("click", () => { haptic(10); toggleMusic(); });
 
   els.audioDeseo.addEventListener("timeupdate", () => {
     if (!els.audioDeseo.duration || !els.playerProgress) return;
@@ -1334,60 +1125,33 @@ function bindInteractiveDecorations() {
 function animateAnieerxTitle(onComplete) {
   const paths = setupSvgDrawPaths("#anieerx-title .anieerx-path");
   const tl = gsap.timeline({ onComplete });
-
   paths.forEach((p, idx) => {
-    const len = p.getTotalLength();
-    const proxy = { t: 0 };
-    const dur = idx === 1 ? 1.55 : idx === 0 ? 0.85 : 0.35;
-
-    tl.to(
-      proxy,
-      {
-        t: 1, duration: dur, ease: "power1.inOut",
-        onUpdate: () => {
-          p.style.strokeDashoffset = `${len * (1 - proxy.t)}`;
-          if (Math.random() < 0.25) {
-            const pt = getSvgPointInViewport(p, len * proxy.t);
-            if (pt) emitGoldSparkles(pt.x, pt.y, 1);
-          }
-        }
-      },
-      idx === 0 ? 0 : "-=0.06"
-    );
+    const len = p.getTotalLength(), proxy = { t: 0 }, dur = idx === 1 ? 1.55 : idx === 0 ? 0.85 : 0.35;
+    tl.to(proxy, {
+      t: 1, duration: dur, ease: "power1.inOut",
+      onUpdate: () => {
+        p.style.strokeDashoffset = `${len * (1 - proxy.t)}`;
+        if (Math.random() < 0.25) { const pt = getSvgPointInViewport(p, len * proxy.t); if (pt) emitGoldSparkles(pt.x, pt.y, 1); }
+      }
+    }, idx === 0 ? 0 : "-=0.06");
   });
 }
 
 function revealExtrasAndWish() {
-  if (els.memoryCollage) {
-    gsap.to(els.memoryCollage, { opacity: 1, duration: 0.55, ease: "power2.out" });
-    document.querySelectorAll(".collage-polaroid").forEach((card, idx) => {
-      setTimeout(() => {
-        materializeElementSeamless(card, {
-          palette: ["#ebcc75", "#e6d2ad", "#c83b4e"],
-          density: 11, formDuration: 0.46, dissolveDuration: 0.38
-        });
-      }, idx * 170);
-    });
-  }
-
-  gsap.to(els.hiddenNotes, { opacity: 1, duration: 0.4, delay: 0.5 });
+  gsap.to(els.hiddenNotes, { opacity: 1, duration: 0.4 });
   document.querySelectorAll(".note-seal").forEach((seal, idx) => {
     setTimeout(() => {
-      materializeElementSeamless(seal, {
-        palette: ["#ebcc75", "#c83b4e"],
-        density: 8, formDuration: 0.4, dissolveDuration: 0.35
-      });
-    }, 520 + idx * 160);
+      materializeElementSeamless(seal, { palette: ["#ebcc75", "#c83b4e"], density: 8, formDuration: 0.4, dissolveDuration: 0.35 });
+    }, idx * 160);
   });
 
   gsap.to(els.tactileStamps, {
-    opacity: 1, duration: 0.6, delay: 0.65, ease: "power2.out",
+    opacity: 1, duration: 0.6, delay: 0.45, ease: "power2.out",
     onStart: () => {
       const midCat = document.querySelector(".sticker-cat-mid");
       if (midCat) {
         materializeElementSeamless(midCat, {
-          palette: ["#ebcc75", "#e84393", "#e6d2ad"],
-          density: 9, formDuration: 0.5, dissolveDuration: 0.42,
+          palette: ["#ebcc75", "#e84393", "#e6d2ad"], density: 9, formDuration: 0.5, dissolveDuration: 0.42,
           onDone: () => midCat.classList.add("is-alive")
         });
       }
@@ -1395,11 +1159,11 @@ function revealExtrasAndWish() {
   });
 
   els.wishCtaWrap.classList.add("is-visible");
-  gsap.to(els.wishCtaWrap, { opacity: 1, y: 0, duration: 0.9, delay: 0.8, ease: "power3.out" });
+  gsap.to(els.wishCtaWrap, { opacity: 1, y: 0, duration: 0.9, delay: 0.65, ease: "power3.out" });
 }
 
 /* =========================================================
-   10. SELLO PARTIDO -> DESDOBLE LIMPIO + EMPALME ASCII
+   10. APERTURA DE LA CARTA PRINCIPAL CON DIGITALIZACIÓN DE LETRAS ASCII
    ========================================================= */
 function openEnvelopeSequence() {
   if (state.opened || !state.sealReady) return;
@@ -1410,22 +1174,15 @@ function openEnvelopeSequence() {
   gsap.killTweensOf(els.envelopeWrapper);
   gsap.set(els.envelopeWrapper, { y: 0 });
   const sealRect = els.waxSeal.getBoundingClientRect();
-  const cx = sealRect.left + sealRect.width / 2;
-  const cy = sealRect.top + sealRect.height / 2;
+  const cx = sealRect.left + sealRect.width / 2, cy = sealRect.top + sealRect.height / 2;
 
   startInitialAudio();
 
   const tl = gsap.timeline();
-
   tl.to(els.envelopeHint, { opacity: 0, y: -10, duration: 0.3, ease: "power2.in" })
     .to(els.sealCrackPath, {
       strokeDashoffset: 0, duration: 0.24, ease: "power2.out",
-      onComplete: () => {
-        haptic([18, 25, 35]);
-        SFX.waxCrack();
-        spawnFireAt(cx, cy, 8);
-        emitGoldSparkles(cx, cy, 22);
-      }
+      onComplete: () => { haptic([18, 25, 35]); SFX.waxCrack(); spawnFireAt(cx, cy, 8); emitGoldSparkles(cx, cy, 22); }
     }, "<")
     .to(els.sealHalfLeft, { x: -28, y: 14, rotation: -22, opacity: 0, duration: 0.48, ease: "power2.in" })
     .to(els.sealHalfRight, { x: 28, y: 14, rotation: 22, opacity: 0, duration: 0.48, ease: "power2.in" }, "<")
@@ -1441,12 +1198,10 @@ function openEnvelopeSequence() {
         els.envelopeScene.style.display = "none";
         els.letterShell.hidden = false;
         els.letterShell.style.opacity = "0";
+        els.typewriterOutput.innerHTML = "";
 
-        // Pre-cargar el HTML del texto para reservar su altura exacta desde el frame 0 (cero saltos)
-        els.typewriterOutput.innerHTML = buildFluidTextHTML(CONFIG.letterMessage, CONFIG.highlights, false);
-
-        gsap.set(els.foldTop, { y: 16, opacity: 0.4 });
-        gsap.set(els.foldBottom, { y: -16, opacity: 0.4 });
+        gsap.set(els.foldTop, { y: 14, opacity: 0.4 });
+        gsap.set(els.foldBottom, { y: -14, opacity: 0.4 });
 
         const botanicalPaths = setupSvgDrawPaths(".botanical .draw-path, .doodle-path");
         setupSvgDrawPaths("#anieerx-title .anieerx-path");
@@ -1456,27 +1211,24 @@ function openEnvelopeSequence() {
           palette: ["#ebcc75", "#e6d2ad", "#c83b4e"],
           density: 24, formDuration: 0.9, dissolveDuration: 0.65, includeCross: true,
           onSolidify: () => {
-            haptic(14);
-            SFX.paperUnfold();
+            haptic(14); SFX.paperUnfold();
             const unfoldTl = gsap.timeline();
             unfoldTl
-              .to(els.foldTop, { y: 0, opacity: 1, duration: 0.85, ease: "power3.out", clearProps: "transform" }, 0.08)
-              .to(els.foldBottom, { y: 0, opacity: 1, duration: 0.85, ease: "power3.out", clearProps: "transform" }, 0.16)
+              .to(els.foldTop, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", clearProps: "transform" }, 0.08)
+              .to(els.foldBottom, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", clearProps: "transform" }, 0.16)
               .to([els.creaseTop, els.creaseBottom], { opacity: 0.22, duration: 1.0, ease: "power2.out" }, 0.3)
-              .to(botanicalPaths, { strokeDashoffset: 0, duration: 1.35, stagger: 0.035, ease: "power2.out" }, "-=0.5")
-              .call(animateStickerCreation, null, "-=0.75")
+              .to(botanicalPaths, { strokeDashoffset: 0, duration: 1.3, stagger: 0.035, ease: "power2.out" }, "-=0.5")
+              .call(animateStickerCreation, null, "-=0.7")
               .call(() => {
                 animateAnieerxTitle(() => {
-                  // Animación fluida palabra por palabra en lugar de typewriter rígido
-                  animateFluidText(els.typewriterOutput, CONFIG.letterMessage, {
+                  // Letras formándose desde caracteres ASCII igual que la intro
+                  animateAsciiTextFormation(els.typewriterOutput, CONFIG.letterMessage, {
+                    charsPerSecond: 62,
+                    scrambleTail: 16,
+                    isTv: false,
                     highlights: CONFIG.highlights,
-                    isNeon: false,
-                    stagger: 0.048,
-                    duration: 0.56,
                     onComplete: () => {
-                      setTimeout(() => {
-                        animateFireSignature(revealExtrasAndWish);
-                      }, 400);
+                      setTimeout(() => { animateFireSignature(revealExtrasAndWish); }, 420);
                     }
                   });
                 });
@@ -1488,16 +1240,65 @@ function openEnvelopeSequence() {
 }
 
 /* =========================================================
-   11. NIEVE + TARJETA SECRETA TV GIRL CON ANIMACIÓN DE LETRAS
+   11. REGALO ESCONDIDO #1: ÁLBUM SECRETO DE RECUERDOS (4 FOTOS)
+   ========================================================= */
+function openAlbumModal() {
+  const btnRect = els.albumBtn.getBoundingClientRect();
+  emitGoldSparkles(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 18);
+  haptic([12, 20, 14]); SFX.paperUnfold();
+
+  els.albumQuote.innerHTML = "";
+  gsap.set("#album-modal .collage-polaroid", { opacity: 0 });
+
+  els.albumModal.classList.add("is-open");
+  els.albumModal.setAttribute("aria-hidden", "false");
+  els.albumScrollWrap.scrollTop = 0;
+  els.albumCard.style.opacity = "0";
+  document.body.style.overflow = "hidden";
+
+  gsap.to(els.albumModal, { opacity: 1, duration: 0.38, ease: "power2.out" });
+
+  materializeElementSeamless(els.albumCard, {
+    palette: ["#ebcc75", "#e6d2ad", "#c83b4e"],
+    density: 20, formDuration: 0.72, dissolveDuration: 0.55, includeCross: true,
+    onSolidify: () => {
+      animateAsciiTextFormation(els.albumQuote, CONFIG.albumQuote, {
+        charsPerSecond: 65, scrambleTail: 12, isTv: false
+      });
+      document.querySelectorAll("#album-modal .collage-polaroid").forEach((card, idx) => {
+        setTimeout(() => {
+          materializeElementSeamless(card, {
+            palette: ["#ebcc75", "#e6d2ad", "#c83b4e"],
+            density: 11, formDuration: 0.45, dissolveDuration: 0.38
+          });
+        }, 200 + idx * 170);
+      });
+    }
+  });
+}
+
+function closeAlbumModal() {
+  cancelAsciiText(els.albumQuote);
+  gsap.to(els.albumCard, { opacity: 0, y: 12, duration: 0.25, ease: "power2.in" });
+  gsap.to(els.albumModal, {
+    opacity: 0, duration: 0.3, ease: "power2.in",
+    onComplete: () => {
+      els.albumModal.classList.remove("is-open");
+      els.albumModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      gsap.set(els.albumCard, { y: 0 });
+    }
+  });
+}
+
+/* =========================================================
+   12. NIEVE + REGALO SECRETO #2: LOVERS ROCK (CON DIGITALIZACIÓN DE LETRAS)
    ========================================================= */
 function startSnowAndGoldDust() {
   if (state.snowActive) return;
   state.snowActive = true;
-
-  const canvas = els.snowCanvas;
-  const ctx = canvas.getContext("2d");
-  let width = (canvas.width = window.innerWidth);
-  let height = (canvas.height = window.innerHeight);
+  const canvas = els.snowCanvas, ctx = canvas.getContext("2d");
+  let width = (canvas.width = window.innerWidth), height = (canvas.height = window.innerHeight);
 
   const particleCount = Math.min(95, Math.max(55, Math.floor(width / 14)));
   const particles = Array.from({ length: particleCount }, () => createParticle(width, height, true));
@@ -1513,25 +1314,17 @@ function startSnowAndGoldDust() {
     };
   }
 
-  window.addEventListener("resize", () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
-  });
+  window.addEventListener("resize", () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; });
 
   function render() {
     ctx.clearRect(0, 0, width, height);
     const beatBoost = 1 + state.audioEnergy * 0.45;
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      p.drift += 0.015;
-      p.x += p.vx + Math.sin(p.drift) * 0.35;
-      p.y += p.vy;
+      p.drift += 0.015; p.x += p.vx + Math.sin(p.drift) * 0.35; p.y += p.vy;
       if (p.y > height + 12) { particles[i] = createParticle(width, height, false); continue; }
-      if (p.x < -10) p.x = width + 10;
-      if (p.x > width + 10) p.x = -10;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * beatBoost, 0, Math.PI * 2);
+      if (p.x < -10) p.x = width + 10; if (p.x > width + 10) p.x = -10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * beatBoost, 0, Math.PI * 2);
       if (p.isGold) {
         const twinkle = 0.55 + Math.sin(p.drift * 3) * 0.45;
         ctx.fillStyle = `rgba(235, 204, 117, ${Math.min(1, p.alpha * twinkle * beatBoost)})`;
@@ -1540,8 +1333,7 @@ function startSnowAndGoldDust() {
         ctx.fillStyle = `rgba(253, 250, 244, ${p.alpha})`;
         ctx.shadowColor = "rgba(255, 255, 255, 0.4)"; ctx.shadowBlur = 4;
       }
-      ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.fill(); ctx.shadowBlur = 0;
     }
     requestAnimationFrame(render);
   }
@@ -1557,13 +1349,16 @@ function openSecretWish() {
 
   const btnRect = els.wishBtn.getBoundingClientRect();
   emitGoldSparkles(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 24);
-  haptic([16, 24, 22]);
-  SFX.chime(784);
+  haptic([16, 24, 22]); SFX.chime(784);
 
-  if (state.secretTextTween) state.secretTextTween.kill();
+  // Limpiar todo texto antes de abrir para que SIEMPRE se digitalice desde cero
+  cancelAsciiText(els.tvQuoteTop);
+  cancelAsciiText(els.spotifyNote);
+  cancelAsciiText(els.secretMessage);
+  els.tvQuoteTop.innerHTML = "";
+  els.spotifyNote.innerHTML = "";
+  els.secretMessage.innerHTML = "";
 
-  // Pre-reservar texto con palabras invisibles antes de abrir (cero salto de altura)
-  els.secretMessage.innerHTML = buildFluidTextHTML(CONFIG.secretWishMessage, [], true);
   gsap.set(els.tvFooterNote, { opacity: 0, y: 10 });
   gsap.set(".polaroid-flip-scene, .mini-player, .spotify-match-card", { opacity: 0, y: 14 });
 
@@ -1579,28 +1374,40 @@ function openSecretWish() {
     palette: ["#e84393", "#7aa2ff", "#ebcc75"],
     density: 22, formDuration: 0.8, dissolveDuration: 0.6, includeCross: true,
     onSolidify: () => {
+      // Digitalizar subtítulo superior
+      animateAsciiTextFormation(els.tvQuoteTop, CONFIG.tvQuoteTop, {
+        charsPerSecond: 60, scrambleTail: 10, isTv: true
+      });
+
       gsap.to(".polaroid-flip-scene, .mini-player, .spotify-match-card", {
         opacity: 1, y: 0, duration: 0.65, stagger: 0.14, ease: "power3.out", clearProps: "transform"
       });
 
-      // Animación fluida palabra por palabra con halo rosa/azul en la tarjeta Lovers Rock
+      // Digitalizar nota de Spotify y luego el mensaje completo de Lovers Rock para Daniela
       setTimeout(() => {
-        state.secretTextTween = animateFluidText(els.secretMessage, CONFIG.secretWishMessage, {
-          highlights: [],
-          isNeon: true,
-          stagger: 0.045,
-          duration: 0.55,
+        animateAsciiTextFormation(els.spotifyNote, CONFIG.spotifyNote, {
+          charsPerSecond: 70, scrambleTail: 10, isTv: true
+        });
+      }, 320);
+
+      setTimeout(() => {
+        animateAsciiTextFormation(els.secretMessage, CONFIG.secretWishMessage, {
+          charsPerSecond: 58,
+          scrambleTail: 16,
+          isTv: true,
           onComplete: () => {
             gsap.to(els.tvFooterNote, { opacity: 1, y: 0, duration: 0.75, ease: "power2.out" });
           }
         });
-      }, 360);
+      }, 520);
     }
   });
 }
 
 function closeSecretWish() {
-  if (state.secretTextTween) state.secretTextTween.kill();
+  cancelAsciiText(els.tvQuoteTop);
+  cancelAsciiText(els.spotifyNote);
+  cancelAsciiText(els.secretMessage);
   gsap.to(els.secretCard, { opacity: 0, y: 14, duration: 0.28, ease: "power2.in" });
   gsap.to(els.secretModal, {
     opacity: 0, duration: 0.32, ease: "power2.in",
@@ -1623,16 +1430,20 @@ function init() {
 
   els.waxSeal.addEventListener("click", openEnvelopeSequence);
   els.musicToggle.addEventListener("click", toggleMusic);
+  els.albumBtn.addEventListener("click", openAlbumModal);
+  els.albumClose.addEventListener("click", closeAlbumModal);
+  els.albumBackdrop.addEventListener("click", closeAlbumModal);
+  els.albumScrollWrap.addEventListener("click", (evt) => { if (evt.target === els.albumScrollWrap) closeAlbumModal(); });
+
   els.wishBtn.addEventListener("click", openSecretWish);
   els.secretClose.addEventListener("click", closeSecretWish);
   els.secretBackdrop.addEventListener("click", closeSecretWish);
-  els.secretScrollWrap.addEventListener("click", (evt) => {
-    if (evt.target === els.secretScrollWrap) closeSecretWish();
-  });
+  els.secretScrollWrap.addEventListener("click", (evt) => { if (evt.target === els.secretScrollWrap) closeSecretWish(); });
 
   document.addEventListener("keydown", (evt) => {
     if (evt.key === "Escape") {
       if (els.photoLightbox.classList.contains("is-open")) els.lightboxClose.click();
+      else if (els.albumModal.classList.contains("is-open")) closeAlbumModal();
       else if (els.secretModal.classList.contains("is-open")) closeSecretWish();
     }
   });

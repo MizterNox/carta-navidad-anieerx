@@ -7,15 +7,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <svg class="svg-defs" aria-hidden="true">
     <defs>
-      <filter id="paper-texture" x="0%" y="0%" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" result="noise" />
-        <feColorMatrix type="matrix" values="0.9 0 0 0 0  0 0.85 0 0 0  0 0 0.78 0 0  0 0 0 0.12 0" />
-      </filter>
       <filter id="fire-glow" x="-35%" y="-35%" width="170%" height="170%">
         <feGaussianBlur stdDeviation="3.8" result="blur" />
         <feMerge>
@@ -25,9 +21,8 @@
       </filter>
       <filter id="rough-ink" x="-5%" y="-5%" width="110%" height="110%">
         <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.35" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" />
       </filter>
-      <!-- Silueta orgánica sutil de pergamino con bordes quemados -->
       <clipPath id="torn-parchment" clipPathUnits="objectBoundingBox">
         <path d="
           M 0.012,0.006
@@ -146,20 +141,18 @@
       </div>
     </section>
 
-    <!-- Escena 2: Pergamino rasgado con desdoble limpio y cero deformación -->
+    <!-- Escena 2: Carta principal compacta y limpia (sin collage adentro para evitar bloques vacíos) -->
     <div class="letter-shell" id="letter-shell" hidden>
       <article class="letter-card" id="letter-card" aria-label="Carta navideña para Anieerx">
         <div class="tilt-sheen" id="letter-sheen" aria-hidden="true"></div>
-        <div class="card-scanline" id="card-scanline" aria-hidden="true"></div>
         <div class="watercolor watercolor-tl" aria-hidden="true"></div>
         <div class="watercolor watercolor-tr" aria-hidden="true"></div>
         <div class="watercolor watercolor-bl" aria-hidden="true"></div>
         <div class="watercolor watercolor-br" aria-hidden="true"></div>
-        <div class="paper-grain" aria-hidden="true"></div>
+        <div class="paper-stipple" aria-hidden="true"></div>
         <div class="burnt-vignette" aria-hidden="true"></div>
 
         <div class="letter-border">
-          <!-- Botánicas ancladas limpiamente en las 4 esquinas internas del marco -->
           <svg class="botanical botanical-tl" viewBox="0 0 150 150" role="button" tabindex="0" aria-label="Rama de acebo interactiva">
             <g fill="none" stroke-linecap="round" stroke-linejoin="round">
               <path class="draw-path" d="M18 118 C36 92, 54 62, 118 22" stroke="#2d4932" stroke-width="2.2" />
@@ -205,7 +198,6 @@
             </g>
           </svg>
 
-          <!-- Pliegue Superior -->
           <div class="fold-panel fold-top" id="fold-top">
             <header class="letter-header">
               <div class="header-top-decor">
@@ -239,52 +231,14 @@
             <div class="fold-crease crease-top" id="crease-top" aria-hidden="true"></div>
           </div>
 
-          <!-- Pliegue Central -->
           <div class="fold-panel fold-center" id="fold-center">
             <section class="letter-body" aria-live="polite">
-              <div id="typewriter-output" class="fluid-text"></div>
+              <div id="typewriter-output" class="ascii-text-stage"></div>
             </section>
           </div>
 
-          <!-- Pliegue Inferior -->
           <div class="fold-panel fold-bottom" id="fold-bottom">
             <div class="fold-crease crease-bottom" id="crease-bottom" aria-hidden="true"></div>
-
-            <!-- Collage Vintage de Recuerdos (dimensiones fijas, cero saltos) -->
-            <section class="memory-collage" id="memory-collage" aria-label="Collage de recuerdos">
-              <p class="collage-heading">✦ Pequeños instantes contigo ✦</p>
-              <p class="collage-quote">No necesito mil palabras para explicar lo que siento; basta mirar estos instantes contigo para recordar que mi lugar favorito siempre es a tu lado.</p>
-              <div class="collage-grid">
-                <button class="collage-polaroid cp-1" type="button" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles ✦">
-                  <span class="mini-tape" aria-hidden="true"></span>
-                  <span class="collage-img-wrap">
-                    <img src="img/recuerdo-1.jpg" width="300" height="330" alt="Pequeña cámara plateada de recuerdo" />
-                  </span>
-                  <span class="collage-label">nuestros detalles</span>
-                </button>
-                <button class="collage-polaroid cp-2" type="button" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito ♡">
-                  <span class="mini-tape" aria-hidden="true"></span>
-                  <span class="collage-img-wrap">
-                    <img src="img/recuerdo-2.jpg" width="300" height="330" alt="Selfie juntos apoyados" />
-                  </span>
-                  <span class="collage-label">mi refugio</span>
-                </button>
-                <button class="collage-polaroid cp-3" type="button" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo ☾">
-                  <span class="mini-tape" aria-hidden="true"></span>
-                  <span class="collage-img-wrap">
-                    <img src="img/recuerdo-3.jpg" width="300" height="330" alt="Selfie juntos en el pasto" />
-                  </span>
-                  <span class="collage-label">tardes contigo</span>
-                </button>
-                <button class="collage-polaroid cp-4" type="button" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti ♥">
-                  <span class="mini-tape" aria-hidden="true"></span>
-                  <span class="collage-img-wrap">
-                    <img src="img/recuerdo-4.jpg" width="300" height="330" alt="Selfie cercana juntos" />
-                  </span>
-                  <span class="collage-label">siempre cerca</span>
-                </button>
-              </div>
-            </section>
 
             <!-- 3 notas secretas -->
             <section class="hidden-notes" id="hidden-notes" aria-label="Notas secretas">
@@ -309,7 +263,7 @@
             <!-- Estampillas táctiles + gatito sonrojado -->
             <div class="tactile-stamps" id="tactile-stamps" aria-label="Sellos interactivos">
               <button class="sticker sticker-cat-mid" type="button" aria-label="Gatito sonrojado">
-                <img src="stickers/cat-blush-white.png" width="60" height="58" alt="Sticker gatito blanco sonrojado" />
+                <img src="stickers/cat-blush-white.png" width="58" height="56" alt="Sticker gatito blanco sonrojado" />
               </button>
               <button class="tactile-stamp stamp-postal" type="button" data-phrase="te pienso siempre ✦" aria-label="Sello postal 25 de diciembre">
                 <span>25·12</span>
@@ -325,7 +279,7 @@
             <footer class="letter-footer" id="letter-footer">
               <div class="footer-sign-row">
                 <button class="sticker sticker-cat-music" type="button" aria-label="Gatito escuchando música">
-                  <img src="stickers/cat-headphones.png" width="62" height="80" alt="Sticker gatito con audífonos" />
+                  <img src="stickers/cat-headphones.png" width="60" height="77" alt="Sticker gatito con audífonos" />
                 </button>
                 <div class="signature-block" id="signature-block" aria-label="Firma manuscrita de Nox escrita con fuego">
                   <p class="signature-closing">Con todo mi cariño y mi alma,</p>
@@ -349,7 +303,11 @@
                 </div>
               </div>
 
+              <!-- Dos regalos secretos: Álbum de fotos escondido + Deseo de Navidad Lovers Rock -->
               <div class="wish-cta-wrap" id="wish-cta-wrap">
+                <button id="album-btn" class="album-btn" type="button">
+                  <span>📸 Abrir recuerdos escondidos</span>
+                </button>
                 <button id="wish-btn" class="wish-btn" type="button">
                   <span>Abrir mi deseo de Navidad ✨</span>
                 </button>
@@ -360,7 +318,51 @@
       </article>
     </div>
 
-    <!-- Regalo Secreto Final: TV Girl · Lovers Rock (scroll limpio, cero deformación, letras animadas) -->
+    <!-- Regalo Escondido #1: Álbum / Collage Secreto de Recuerdos -->
+    <section class="secret-modal" id="album-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="album-title">
+      <div class="secret-backdrop" id="album-backdrop"></div>
+      <div class="secret-scroll-wrap" id="album-scroll-wrap">
+        <div class="album-card" id="album-card">
+          <button id="album-close" class="secret-close album-close-btn" type="button" aria-label="Cerrar álbum de recuerdos">×</button>
+          <span class="album-badge">✦ RECUERDO ESCONDIDO ✦</span>
+          <h2 id="album-title" class="album-title">Pequeños instantes contigo</h2>
+          <div id="album-quote" class="album-quote ascii-text-stage"></div>
+
+          <div class="collage-grid">
+            <button class="collage-polaroid cp-1" type="button" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles ✦">
+              <span class="mini-tape" aria-hidden="true"></span>
+              <span class="collage-img-wrap">
+                <img src="img/recuerdo-1.jpg" width="300" height="320" alt="Pequeña cámara plateada de recuerdo" />
+              </span>
+              <span class="collage-label">nuestros detalles</span>
+            </button>
+            <button class="collage-polaroid cp-2" type="button" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito ♡">
+              <span class="mini-tape" aria-hidden="true"></span>
+              <span class="collage-img-wrap">
+                <img src="img/recuerdo-2.jpg" width="300" height="320" alt="Selfie juntos apoyados" />
+              </span>
+              <span class="collage-label">mi refugio</span>
+            </button>
+            <button class="collage-polaroid cp-3" type="button" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo ☾">
+              <span class="mini-tape" aria-hidden="true"></span>
+              <span class="collage-img-wrap">
+                <img src="img/recuerdo-3.jpg" width="300" height="320" alt="Selfie juntos en el pasto" />
+              </span>
+              <span class="collage-label">tardes contigo</span>
+            </button>
+            <button class="collage-polaroid cp-4" type="button" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti ♥">
+              <span class="mini-tape" aria-hidden="true"></span>
+              <span class="collage-img-wrap">
+                <img src="img/recuerdo-4.jpg" width="300" height="320" alt="Selfie cercana juntos" />
+              </span>
+              <span class="collage-label">siempre cerca</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Regalo Secreto #2: TV Girl · Lovers Rock (Único lugar donde aparece Daniela) -->
     <section class="secret-modal" id="secret-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="secret-title">
       <div class="secret-backdrop" id="secret-backdrop"></div>
       <div class="secret-scroll-wrap" id="secret-scroll-wrap">
@@ -371,11 +373,10 @@
           <div class="tv-header">
             <span class="tv-badge">25.12 · SECRET SIDE B</span>
             <h2 id="secret-title" class="tv-title">Lovers Rock</h2>
-            <p id="tv-quote-top" class="tv-quote-top">“You know where to find me, and I know where to look.”</p>
+            <p id="tv-quote-top" class="tv-quote-top"></p>
           </div>
 
           <div class="tv-scrapbook-grid">
-            <!-- Polaroid volteable en 3D con contenedor div limpio (sin bugs de button) -->
             <div class="polaroid-flip-scene">
               <div id="roblox-polaroid" class="roblox-polaroid" role="button" tabindex="0" aria-label="Toca la Polaroid para voltearla y leer el reverso" aria-pressed="false">
                 <span class="washi-tape pink-tape" aria-hidden="true"></span>
@@ -400,7 +401,6 @@
               </div>
             </div>
 
-            <!-- Mini reproductor artesanal TV Girl -->
             <div class="mini-player" aria-label="Reproductor Lovers Rock TV Girl">
               <div class="player-art">
                 <div class="vinyl-disc" id="vinyl-disc" role="button" tabindex="0" aria-label="Pausar o reanudar música">
@@ -440,20 +440,20 @@
             </button>
             <div class="spotify-match-copy">
               <span class="spotify-tag">♪ MATCH MUSICAL</span>
-              <p id="spotify-note" class="spotify-note">Hasta la música sabe que encajamos, Daniela. Cada canción que compartimos se vuelve un pedacito nuestro.</p>
+              <p id="spotify-note" class="spotify-note"></p>
             </div>
           </div>
 
-          <!-- Mensaje secreto animado palabra por palabra -->
-          <div id="secret-message" class="secret-message fluid-text"></div>
+          <!-- Mensaje secreto digitalizado letra por letra desde ASCII -->
+          <div id="secret-message" class="secret-message ascii-text-stage"></div>
 
           <div class="tv-footer-note" id="tv-footer-note">
             <p class="tv-navy-pink">“You’ll always be the <span>navy blue</span> to my <em>baby pink</em>.”</p>
             <p class="secret-sign">— Siempre tuyo, <span>Nox</span></p>
           </div>
 
-          <img src="stickers/rose-tvgirl.png" width="42" height="42" alt="" class="tv-sticker-rose" aria-hidden="true" />
-          <img src="stickers/moon-pink.png" width="34" height="34" alt="" class="tv-sticker-moon" aria-hidden="true" />
+          <img src="stickers/rose-tvgirl.png" width="40" height="40" alt="" class="tv-sticker-rose" aria-hidden="true" />
+          <img src="stickers/moon-pink.png" width="32" height="32" alt="" class="tv-sticker-moon" aria-hidden="true" />
         </div>
       </div>
     </section>
@@ -470,6 +470,6 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>
