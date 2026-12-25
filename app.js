@@ -493,7 +493,7 @@ function runAsciiEnvelopeScene() {
     `<span class="code-comment"># 25.12 · navidad_anieerx.py</span>`,
     `<span class="code-key">SNOW</span>  = <span class="code-str">".,:+*°✦"</span>`,
     `<span class="code-key">PARA</span>  = <span class="code-str">"Anieerx ♡"</span>`,
-    `<span class="code-fn">render_sobre_ascii</span>(PARA, sello=<span class="code-str">"@#"</span>)`
+    `<span class="code-fn">render_sobre</span>(PARA, sello=<span class="code-str">"@#"</span>)`
   ];
   els.terminalBody.innerHTML = "";
   codeLines.forEach((l, i) => setTimeout(() => { els.terminalBody.innerHTML += (i > 0 ? "\n" : "") + l; }, i * 480));
@@ -1340,7 +1340,7 @@ function bindInteractions() {
     tile.addEventListener("click", (evt) => {
       if (evt.target === zoomBtn) return;
       const showing = tile.classList.toggle("show-real");
-      if (tag) tag.textContent = showing ? "FOTO" : "ASCII";
+      if (tag) tag.textContent = showing ? "FOTO" : "✦";
       haptic(10); SFX.chime(showing ? 820 : 640);
     });
     zoomBtn.addEventListener("click", (evt) => {
@@ -1369,7 +1369,7 @@ function bindInteractions() {
   els.robloxPolaroid.addEventListener("click", togglePolaroid);
   els.robloxModeBtn.addEventListener("click", () => {
     const showing = els.robloxPolaroid.classList.toggle("show-real");
-    els.robloxModeBtn.textContent = showing ? "[ ver en modo ASCII ]" : "[ ver foto real ]";
+    els.robloxModeBtn.textContent = showing ? "[ volver al efecto ]" : "[ ver foto real ]";
     haptic(10); SFX.chime(showing ? 840 : 660);
   });
 
@@ -1405,7 +1405,7 @@ function bindInteractions() {
     } else {
       els.lightboxImg.hidden = false;
       els.lightboxAscii.hidden = true;
-      els.lightboxToggleMode.textContent = "[ ver en modo ASCII ]";
+      els.lightboxToggleMode.textContent = "[ ver efecto luminoso ]";
     }
   }
 
