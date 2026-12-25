@@ -6,7 +6,7 @@ const CONFIG = {
     "Deseo que esta Navidad te regale paz, abrazos eternos y sueños cumplidos... y que me permitas seguir escribiendo contigo muchos inviernos más.",
   highlights: [
     { phrase: "lo especial que eres para mí", className: "ink-underline" },
-    { phrase: "la luna que ilumina mis noches", className: "ink-circle" },
+    { phrase: "mi lugar favorito", className: "ink-circle" },
     { phrase: "te volvería a elegir a ti una y mil veces más", className: "ink-underline" }
   ],
   hiddenNotes: [
@@ -992,7 +992,7 @@ function setupSvgDrawPaths(selector) {
 }
 
 function animateStickerCreation() {
-  document.querySelectorAll(".sticker").forEach((st, idx) => {
+  document.querySelectorAll(".sticker-cat-top, .sticker-cat-music").forEach((st, idx) => {
     setTimeout(() => {
       materializeElementSeamless(st, {
         palette: ["#ebcc75", "#e84393", "#e6d2ad"],
@@ -1175,7 +1175,24 @@ function revealExtrasAndWish() {
     }, idx * 180);
   });
 
-  gsap.to(els.tactileStamps, { opacity: 1, duration: 0.8, delay: 0.5, ease: "power2.out" });
+  gsap.to(els.tactileStamps, {
+    opacity: 1,
+    duration: 0.6,
+    delay: 0.5,
+    ease: "power2.out",
+    onStart: () => {
+      const midCat = document.querySelector(".sticker-cat-mid");
+      if (midCat) {
+        materializeElementSeamless(midCat, {
+          palette: ["#ebcc75", "#e84393", "#e6d2ad"],
+          density: 9,
+          formDuration: 0.55,
+          dissolveDuration: 0.45,
+          onDone: () => midCat.classList.add("is-alive")
+        });
+      }
+    }
+  });
 
   els.wishCtaWrap.classList.add("is-visible");
   gsap.to(els.wishCtaWrap, { opacity: 1, y: 0, duration: 0.9, delay: 0.65, ease: "power3.out" });
