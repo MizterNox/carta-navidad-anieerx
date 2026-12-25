@@ -18,6 +18,10 @@ const CONFIG = {
     "Si esta noche sonara Lovers Rock en la oscuridad, me recordaría exactamente a lo que siento contigo, Daniela: ese instante donde el mundo se apaga, el ruido desaparece y solo importa quedarme cerca de ti.\n\n" +
     "Porque amar de verdad no necesita promesas exageradas; basta con saber que cuando las luces bajan y el frío llega, tú eres el lugar al que siempre quiero volver. Si yo fuera la luna, solo te pediría que brilles conmigo para siempre.\n\n" +
     "Feliz Navidad, mi querida Daniela. Gracias por ser mi melodía favorita.",
+  trackNames: {
+    track1: "Pista I · Invierno",
+    track2: "Side B · Lovers Rock"
+  },
   typewriterSpeedMs: 28,
   targetVolume: 0.6,
   fadeInSeconds: 2,
@@ -44,22 +48,30 @@ const els = {
   sealCrackPath: document.getElementById("seal-crack-path"),
   letterShell: document.getElementById("letter-shell"),
   letterCard: document.getElementById("letter-card"),
+  letterSheen: document.getElementById("letter-sheen"),
   cardScanline: document.getElementById("card-scanline"),
+  foldTop: document.getElementById("fold-top"),
+  foldBottom: document.getElementById("fold-bottom"),
+  creaseTop: document.getElementById("crease-top"),
+  creaseBottom: document.getElementById("crease-bottom"),
   typewriterOutput: document.getElementById("typewriter-output"),
   hiddenNotes: document.getElementById("hidden-notes"),
   noteRevealBox: document.getElementById("note-reveal-box"),
+  tactileStamps: document.getElementById("tactile-stamps"),
   signatureBlock: document.getElementById("signature-block"),
   noxSvg: document.getElementById("nox-signature"),
   wishCtaWrap: document.getElementById("wish-cta-wrap"),
   wishBtn: document.getElementById("wish-btn"),
   secretModal: document.getElementById("secret-modal"),
   secretCard: document.getElementById("secret-card"),
+  secretSheen: document.getElementById("secret-sheen"),
   secretScanline: document.getElementById("secret-scanline"),
   secretBackdrop: document.getElementById("secret-backdrop"),
   secretClose: document.getElementById("secret-close"),
   secretMessage: document.getElementById("secret-message"),
   robloxPolaroid: document.getElementById("roblox-polaroid"),
   musicToggle: document.getElementById("music-toggle"),
+  npTrack: document.getElementById("np-track"),
   audioCarta: document.getElementById("audio-carta"),
   audioDeseo: document.getElementById("audio-deseo"),
   sparkleLayer: document.getElementById("sparkle-layer")
@@ -76,7 +88,7 @@ const state = {
   pointerY: window.innerHeight * 0.4,
   fireParticles: [],
   fireLoopRunning: false,
-  fxParticles: [],
+  wireframes: [],
   trailParticles: [],
   fxLoopRunning: false,
   lastTrailTime: 0,
@@ -84,13 +96,225 @@ const state = {
   audioCtx: null,
   analyser: null,
   freqData: null,
-  audioEnergy: 0
+  audioEnergy: 0,
+  tiltX: 0,
+  tiltY: 0,
+  gyroEnabled: false
 };
 
 const ASCII_GLYPHS = [".", ":", "+", "*", "0", "1", "✦", "#"];
 
 /* =========================================================
-   1. WEB AUDIO API (AUDIO-REACTIVE BEAT ENGINE)
+   1. MOTOR UNIVERSAL DE EMPALME CONTINUO ASCII -> SÓLIDO (OPCIÓN 2)
+   Forma la silueta exacta de cualquier elemento con partículas ASCII,
+   pasa un haz de escaneo y luego se disuelve mientras el elemento se solidifica.
+   ========================================================= */
+function resizeFxCanvases() {
+  els.fireCanvas.width = window.innerWidth;
+  els.fireCanvas.height = window.innerHeight;
+  els.fxCanvas.width = window.innerWidth;
+  els.fxCanvas.height = window.innerHeight;
+}
+
+function ensureFxLoop() {
+  if (!state.fxLoopRunning) {
+    state.fxLoopRunning = true;
+    runFxLoop();
+  }
+}
+
+function materializeElementSeamless(el, options = {}) {
+  const {
+    palette = ["#ebcc75", "#e6d2ad", "#c83b4e"],
+    density = 18,
+    formDuration = 0.72,
+    dissolveDuration = 0.55,
+    includeCross = false,
+    onSolidify = null,
+    onDone = null
+  } = options;
+
+  const rect = el.getBoundingClientRect();
+  if (rect.width < 4 || rect.height < 4) {
+    gsap.set(el, { opacity: 1 });
+    if (onSolidify) onSolidify();
+    if (onDone) onDone();
+    return;
+  }
+
+  const pts = [];
+  const addLine = (x1, y1, x2, y2, steps) => {
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps;
+      pts.push({
+        tx: x1 + (x2 - x1) * f + (Math.random() - 0.5) * 2.5,
+        ty: y1 + (y2 - y1) * f + (Math.random() - 0.5) * 2.5
+      });
+    }
+  };
+
+  const wSteps = Math.max(6, Math.round(density));
+  const hSteps = Math.max(5, Math.round((rect.height / Math.max(1, rect.width)) * density));
+  addLine(rect.left, rect.top, rect.right, rect.top, wSteps);
+  addLine(rect.right, rect.top, rect.right, rect.bottom, hSteps);
+  addLine(rect.right, rect.bottom, rect.left, rect.bottom, wSteps);
+  addLine(rect.left, rect.bottom, rect.left, rect.top, hSteps);
+
+  if (includeCross) {
+    addLine(rect.left, rect.top, rect.right, rect.bottom, Math.max(6, Math.round(density * 0.7)));
+    addLine(rect.right, rect.top, rect.left, rect.bottom, Math.max(6, Math.round(density * 0.7)));
+  }
+
+  const particles = pts.map((pt) => {
+    const angle = Math.random() * Math.PI * 2;
+    const spread = 24 + Math.random() * 58;
+    return {
+      sx: pt.tx + Math.cos(angle) * spread,
+      sy: pt.ty + Math.sin(angle) * spread,
+      tx: pt.tx,
+      ty: pt.ty,
+      vx: (Math.random() - 0.5) * 3.8,
+      vy: (Math.random() - 0.5) * 3.8 - 0.6,
+      char: ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)],
+      color: palette[Math.floor(Math.random() * palette.length)]
+    };
+  });
+
+  const wf = {
+    particles,
+    rect,
+    t: 0,
+    dissolve: 0,
+    scanY: rect.top,
+    scanColor: palette[0],
+    done: false
+  };
+
+  state.wireframes.push(wf);
+  ensureFxLoop();
+
+  const tl = gsap.timeline({
+    onComplete: () => {
+      wf.done = true;
+      if (onDone) onDone();
+    }
+  });
+
+  tl.to(wf, { t: 1, duration: formDuration, ease: "power2.inOut" })
+    .to(wf, { scanY: rect.bottom, duration: formDuration * 0.85, ease: "sine.inOut" }, formDuration * 0.15)
+    .call(() => {
+      if (onSolidify) onSolidify();
+    }, null, `-=${formDuration * 0.25}`)
+    .to(el, { opacity: 1, duration: dissolveDuration, ease: "power2.out" }, `<`)
+    .to(wf, { dissolve: 1, duration: dissolveDuration, ease: "power2.out" }, `<0.06`);
+}
+
+function spawnMagicTrail(x, y) {
+  const now = performance.now();
+  if (now - state.lastTrailTime < 32) return;
+  state.lastTrailTime = now;
+
+  const isSecret = els.secretModal.classList.contains("is-open");
+  const palette = isSecret
+    ? ["#e84393", "#f58ec0", "#7aa2ff", "#ffffff"]
+    : ["#ebcc75", "#f6d98c", "#fff6d6", "#d89a42"];
+
+  for (let i = 0; i < 2; i++) {
+    state.trailParticles.push({
+      x: x + (Math.random() - 0.5) * 10,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: -0.4 - Math.random() * 0.8,
+      r: 1.3 + Math.random() * 2.2,
+      life: 1,
+      decay: 0.026 + Math.random() * 0.02,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      isStar: Math.random() < 0.35
+    });
+  }
+  ensureFxLoop();
+}
+
+function runFxLoop() {
+  const ctx = els.fxCanvas.getContext("2d");
+  ctx.clearRect(0, 0, els.fxCanvas.width, els.fxCanvas.height);
+
+  // Wireframes ASCII de empalme continuo
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = '11px "JetBrains Mono", monospace';
+
+  for (let w = state.wireframes.length - 1; w >= 0; w--) {
+    const wf = state.wireframes[w];
+    if (wf.done) {
+      state.wireframes.splice(w, 1);
+      continue;
+    }
+
+    const ease = 1 - Math.pow(1 - wf.t, 3);
+    for (let i = 0; i < wf.particles.length; i++) {
+      const p = wf.particles[i];
+      let cx = p.sx + (p.tx - p.sx) * ease;
+      let cy = p.sy + (p.ty - p.sy) * ease;
+      if (wf.dissolve > 0) {
+        cx += p.vx * wf.dissolve * 16;
+        cy += p.vy * wf.dissolve * 16;
+      }
+      if (Math.random() < 0.1 && wf.t < 0.9) {
+        p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
+      }
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, (0.35 + ease * 0.65) * (1 - wf.dissolve));
+      ctx.fillText(p.char, cx, cy);
+    }
+
+    if (wf.t > 0.15 && wf.dissolve < 0.35) {
+      const g = ctx.createLinearGradient(wf.rect.left, wf.scanY, wf.rect.right, wf.scanY);
+      g.addColorStop(0, "rgba(235, 204, 117, 0)");
+      g.addColorStop(0.5, wf.scanColor);
+      g.addColorStop(1, "rgba(235, 204, 117, 0)");
+      ctx.globalAlpha = Math.max(0, 0.72 * (1 - wf.dissolve * 2.8));
+      ctx.fillStyle = g;
+      ctx.fillRect(wf.rect.left, wf.scanY, wf.rect.width, 2);
+    }
+  }
+
+  // Estela mágica al deslizar el dedo/cursor
+  for (let i = state.trailParticles.length - 1; i >= 0; i--) {
+    const t = state.trailParticles[i];
+    t.x += t.vx;
+    t.y += t.vy;
+    t.life -= t.decay;
+    if (t.life <= 0) {
+      state.trailParticles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = t.life * 0.85;
+    ctx.fillStyle = t.color;
+    ctx.shadowColor = t.color;
+    ctx.shadowBlur = 8;
+    if (t.isStar) {
+      ctx.font = `${Math.round(8 + t.r * 2)}px "JetBrains Mono", monospace`;
+      ctx.fillText("✦", t.x, t.y);
+    } else {
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, t.r * t.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.globalAlpha = 1;
+  if (state.wireframes.length > 0 || state.trailParticles.length > 0) {
+    requestAnimationFrame(runFxLoop);
+  } else {
+    state.fxLoopRunning = false;
+  }
+}
+
+/* =========================================================
+   2. WEB AUDIO API (AUDIO-REACTIVE) + BARRA "SONANDO AHORA"
    ========================================================= */
 function initAudioAnalyser() {
   if (state.audioCtx) {
@@ -137,132 +361,65 @@ function sampleAudioEnergy(timeMs) {
   return state.audioEnergy;
 }
 
+function updateNowPlayingLabel(newLabel, isSideB = false) {
+  els.musicToggle.classList.toggle("is-side-b", isSideB);
+  gsap.to(els.npTrack, {
+    opacity: 0,
+    y: -4,
+    duration: 0.25,
+    onComplete: () => {
+      els.npTrack.textContent = newLabel;
+      gsap.fromTo(els.npTrack, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+    }
+  });
+}
+
 /* =========================================================
-   2. MOTOR DE FX: MATERIALIZACIÓN ASCII + ESTELA TÁCTIL MÁGICA
+   3. GIROSCOPIO / INCLINACIÓN 3D + BRILLO EN TIEMPO REAL
    ========================================================= */
-function resizeFxCanvases() {
-  els.fireCanvas.width = window.innerWidth;
-  els.fireCanvas.height = window.innerHeight;
-  els.fxCanvas.width = window.innerWidth;
-  els.fxCanvas.height = window.innerHeight;
-}
+function enableGyroTilt() {
+  if (state.gyroEnabled) return;
+  const attach = () => {
+    state.gyroEnabled = true;
+    window.addEventListener("deviceorientation", (evt) => {
+      if (evt.gamma == null || evt.beta == null) return;
+      const gx = Math.max(-25, Math.min(25, evt.gamma)) / 25;
+      const gy = Math.max(-25, Math.min(25, evt.beta - 42)) / 25;
+      applyTilt3D(gx, gy);
+    }, { passive: true });
+  };
 
-function ensureFxLoop() {
-  if (!state.fxLoopRunning) {
-    state.fxLoopRunning = true;
-    runFxLoop();
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    DeviceOrientationEvent.requestPermission()
+      .then((res) => { if (res === "granted") attach(); })
+      .catch(() => {});
+  } else if (typeof DeviceOrientationEvent !== "undefined") {
+    attach();
   }
 }
 
-function spawnAsciiMaterialize(rect, colorPalette = ["#ebcc75", "#e6d2ad", "#c83b4e"], count = 42) {
-  for (let i = 0; i < count; i++) {
-    const tx = rect.left + Math.random() * rect.width;
-    const ty = rect.top + Math.random() * rect.height;
-    const angle = Math.random() * Math.PI * 2;
-    const dist = 28 + Math.random() * 75;
-    state.fxParticles.push({
-      sx: tx + Math.cos(angle) * dist,
-      sy: ty + Math.sin(angle) * dist,
-      tx,
-      ty,
-      t: 0,
-      speed: 0.032 + Math.random() * 0.025,
-      char: ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)],
-      color: colorPalette[Math.floor(Math.random() * colorPalette.length)],
-      size: 10 + Math.random() * 4
-    });
-  }
-  ensureFxLoop();
-}
+function applyTilt3D(nx, ny) {
+  state.tiltX += (nx - state.tiltX) * 0.14;
+  state.tiltY += (ny - state.tiltY) * 0.14;
 
-function spawnMagicTrail(x, y) {
-  const now = performance.now();
-  if (now - state.lastTrailTime < 32) return;
-  state.lastTrailTime = now;
+  const rotY = state.tiltX * 5.2;
+  const rotX = -state.tiltY * 4.2;
+  const sheenX = state.tiltX * 26;
+  const sheenY = state.tiltY * 26;
 
-  const isSecret = els.secretModal.classList.contains("is-open");
-  const palette = isSecret
-    ? ["#e84393", "#f58ec0", "#7aa2ff", "#ffffff"]
-    : ["#ebcc75", "#f6d98c", "#fff6d6", "#d89a42"];
-
-  for (let i = 0; i < 2; i++) {
-    state.trailParticles.push({
-      x: x + (Math.random() - 0.5) * 10,
-      y: y + (Math.random() - 0.5) * 10,
-      vx: (Math.random() - 0.5) * 0.7,
-      vy: -0.4 - Math.random() * 0.8,
-      r: 1.3 + Math.random() * 2.2,
-      life: 1,
-      decay: 0.026 + Math.random() * 0.02,
-      color: palette[Math.floor(Math.random() * palette.length)],
-      isStar: Math.random() < 0.35
-    });
-  }
-  ensureFxLoop();
-}
-
-function runFxLoop() {
-  const ctx = els.fxCanvas.getContext("2d");
-  ctx.clearRect(0, 0, els.fxCanvas.width, els.fxCanvas.height);
-
-  // Partículas ASCII de materialización
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  for (let i = state.fxParticles.length - 1; i >= 0; i--) {
-    const p = state.fxParticles[i];
-    p.t += p.speed;
-    if (p.t >= 1) {
-      state.fxParticles.splice(i, 1);
-      continue;
-    }
-    const ease = 1 - Math.pow(1 - p.t, 3);
-    const x = p.sx + (p.tx - p.sx) * ease;
-    const y = p.sy + (p.ty - p.sy) * ease;
-    const alpha = p.t < 0.7 ? 0.9 : (1 - p.t) / 0.3;
-
-    if (Math.random() < 0.2) p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
-    ctx.font = `${p.size}px "JetBrains Mono", monospace`;
-    ctx.fillStyle = p.color;
-    ctx.globalAlpha = Math.max(0, alpha);
-    ctx.fillText(p.char, x, y);
+  if (!els.letterShell.hidden && !els.secretModal.classList.contains("is-open")) {
+    els.letterShell.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    els.letterSheen.style.transform = `translate3d(${sheenX.toFixed(1)}%, ${sheenY.toFixed(1)}%, 0)`;
   }
 
-  // Estela mágica al mover dedo/cursor
-  for (let i = state.trailParticles.length - 1; i >= 0; i--) {
-    const t = state.trailParticles[i];
-    t.x += t.vx;
-    t.y += t.vy;
-    t.life -= t.decay;
-    if (t.life <= 0) {
-      state.trailParticles.splice(i, 1);
-      continue;
-    }
-    ctx.save();
-    ctx.globalAlpha = t.life * 0.85;
-    ctx.fillStyle = t.color;
-    ctx.shadowColor = t.color;
-    ctx.shadowBlur = 8;
-    if (t.isStar) {
-      ctx.font = `${Math.round(8 + t.r * 2)}px "JetBrains Mono", monospace`;
-      ctx.fillText("✦", t.x, t.y);
-    } else {
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, t.r * t.life, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  ctx.globalAlpha = 1;
-  if (state.fxParticles.length > 0 || state.trailParticles.length > 0) {
-    requestAnimationFrame(runFxLoop);
-  } else {
-    state.fxLoopRunning = false;
+  if (els.secretModal.classList.contains("is-open")) {
+    els.secretCard.style.transform = `rotateX(${(rotX * 0.9).toFixed(2)}deg) rotateY(${(rotY * 0.9).toFixed(2)}deg)`;
+    els.secretSheen.style.transform = `translate3d(${sheenX.toFixed(1)}%, ${sheenY.toFixed(1)}%, 0)`;
   }
 }
 
 /* =========================================================
-   3. FONDO ASCII NOCTURNO + LINTERNA CÁLIDA + AUDIO REACTIVE
+   4. FONDO ASCII NOCTURNO + LINTERNA CÁLIDA
    ========================================================= */
 function startAsciiBackground() {
   const canvas = els.asciiCanvas;
@@ -295,6 +452,9 @@ function startAsciiBackground() {
     state.pointerX = x;
     state.pointerY = y;
     spawnMagicTrail(x, y);
+    if (!state.gyroEnabled) {
+      applyTilt3D((x / window.innerWidth - 0.5) * 1.4, (y / window.innerHeight - 0.5) * 1.4);
+    }
   };
   window.addEventListener("mousemove", (e) => handlePointer(e.clientX, e.clientY));
   window.addEventListener("touchmove", (e) => {
@@ -325,10 +485,7 @@ function startAsciiBackground() {
       d.y += d.vy;
       d.x += d.vx + Math.sin(d.phase) * 0.14;
 
-      if (d.y > h + 16) {
-        d.y = -14;
-        d.x = Math.random() * w;
-      }
+      if (d.y > h + 16) { d.y = -14; d.x = Math.random() * w; }
       if (d.x < -16) d.x = w + 14;
       if (d.x > w + 16) d.x = -14;
 
@@ -351,7 +508,7 @@ function startAsciiBackground() {
 }
 
 /* =========================================================
-   4. EMPALME CONTINUO: DIGITALIZACIÓN -> SOBRE + ESTAMPADO DE LACRE
+   5. EMPALME CONTINUO: DIGITALIZACIÓN -> SOBRE + ESTAMPADO DE LACRE
    ========================================================= */
 function runSeamlessDigitization() {
   const canvas = els.digitizeCanvas;
@@ -434,11 +591,9 @@ function runSeamlessDigitization() {
         cx += p.vx * anim.dissolve * 18;
         cy += p.vy * anim.dissolve * 18 - anim.dissolve * 10;
       }
-
       if (Math.random() < 0.08 && anim.t < 0.88) {
         p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
       }
-
       ctx.fillStyle = p.color;
       ctx.globalAlpha = Math.max(0, (0.35 + ease * 0.65) * (1 - anim.dissolve));
       ctx.fillText(p.char, cx, cy);
@@ -467,7 +622,6 @@ function runSeamlessDigitization() {
   const tl = gsap.timeline();
   tl.to(anim, { t: 1, duration: 2.2, ease: "power2.inOut" })
     .to(anim, { scanY: bottom + 8, duration: 1.45, ease: "sine.inOut" }, 0.55)
-    // Solidificación continua directamente detrás de las partículas ASCII
     .to(els.envelope, { opacity: 1, duration: 0.85, ease: "power2.out" }, "-=0.35")
     .to(anim, {
       dissolve: 1,
@@ -478,7 +632,6 @@ function runSeamlessDigitization() {
         els.digitizeCanvas.style.display = "none";
       }
     }, "<0.15")
-    // Estampado en caliente del sello de lacre
     .fromTo(
       els.waxSeal,
       { opacity: 0, scale: 2.35, y: -14 },
@@ -506,9 +659,7 @@ function runSeamlessDigitization() {
       marginTop: 0,
       duration: 0.55,
       ease: "power2.inOut",
-      onComplete: () => {
-        els.codeTerminal.style.display = "none";
-      }
+      onComplete: () => { els.codeTerminal.style.display = "none"; }
     }, "+=0.1")
     .to(els.envelopeHint, {
       opacity: 1,
@@ -518,34 +669,17 @@ function runSeamlessDigitization() {
       onComplete: () => {
         state.sealReady = true;
         els.waxSeal.disabled = false;
-        gsap.to(els.waxSeal, {
-          scale: 1.05,
-          duration: 1.45,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut"
-        });
+        gsap.to(els.waxSeal, { scale: 1.05, duration: 1.45, repeat: -1, yoyo: true, ease: "sine.inOut" });
       }
     }, "-=0.25");
 }
 
 /* =========================================================
-   5. MOTOR DE FUEGO + HUMO ASCENDENTE + BRILLO EN PERGAMINO
+   6. MOTOR DE FUEGO + HUMO ASCENDENTE + BRILLO EN PERGAMINO
    ========================================================= */
 function spawnFireAt(x, y, intensity = 5) {
-  // Resplandor cálido sobre el pergamino
-  state.fireParticles.push({
-    type: "glow",
-    x,
-    y,
-    vx: 0,
-    vy: 0,
-    size: 24 + Math.random() * 12,
-    life: 1,
-    decay: 0.08
-  });
+  state.fireParticles.push({ type: "glow", x, y, vx: 0, vy: 0, size: 24 + Math.random() * 12, life: 1, decay: 0.08 });
 
-  // Volutas suaves de humo cálido ascendente
   if (Math.random() < 0.65) {
     state.fireParticles.push({
       type: "smoke",
@@ -583,17 +717,13 @@ function runFireLoop() {
   const ctx = els.fireCanvas.getContext("2d");
   ctx.clearRect(0, 0, els.fireCanvas.width, els.fireCanvas.height);
 
-  // Paso 1: Dibujar humo y resplandor en papel (source-over)
   for (let i = state.fireParticles.length - 1; i >= 0; i--) {
     const p = state.fireParticles[i];
     if (p.type !== "smoke" && p.type !== "glow") continue;
     p.x += p.vx + Math.sin(p.life * 8) * 0.25;
     p.y += p.vy;
     p.life -= p.decay;
-    if (p.life <= 0) {
-      state.fireParticles.splice(i, 1);
-      continue;
-    }
+    if (p.life <= 0) { state.fireParticles.splice(i, 1); continue; }
 
     if (p.type === "smoke") {
       const r = p.size * (1.8 - p.life * 0.8);
@@ -615,17 +745,13 @@ function runFireLoop() {
     }
   }
 
-  // Paso 2: Dibujar llamas y brasas incandescentes (lighter)
   for (let i = state.fireParticles.length - 1; i >= 0; i--) {
     const p = state.fireParticles[i];
     if (p.type !== "flame" && p.type !== "ember") continue;
     p.x += p.vx + Math.sin(p.life * 14) * 0.25;
     p.y += p.vy;
     p.life -= p.decay;
-    if (p.life <= 0) {
-      state.fireParticles.splice(i, 1);
-      continue;
-    }
+    if (p.life <= 0) { state.fireParticles.splice(i, 1); continue; }
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -651,11 +777,8 @@ function runFireLoop() {
     ctx.restore();
   }
 
-  if (state.fireParticles.length > 0) {
-    requestAnimationFrame(runFireLoop);
-  } else {
-    state.fireLoopRunning = false;
-  }
+  if (state.fireParticles.length > 0) requestAnimationFrame(runFireLoop);
+  else state.fireLoopRunning = false;
 }
 
 function getSvgPointInViewport(pathEl, distance) {
@@ -715,11 +838,12 @@ function animateFireSignature(onComplete) {
 }
 
 /* =========================================================
-   6. AUDIO (FADE-IN + CROSSFADE)
+   7. AUDIO + CROSSFADE + SONANDO AHORA
    ========================================================= */
 function startInitialAudio() {
   initAudioAnalyser();
   els.musicToggle.hidden = false;
+  els.npTrack.textContent = CONFIG.trackNames.track1;
   gsap.fromTo(els.musicToggle, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
 
   els.audioCarta.volume = 0;
@@ -743,6 +867,7 @@ function crossfadeToWishAudio() {
   const outgoing = els.audioCarta;
   const incoming = els.audioDeseo;
   state.activeAudio = incoming;
+  updateNowPlayingLabel(CONFIG.trackNames.track2, true);
 
   if (state.isPaused) {
     outgoing.pause();
@@ -793,7 +918,7 @@ function toggleMusic() {
 }
 
 /* =========================================================
-   7. SPARKLES, STICKERS, NOTAS Y ANIEERX ♡
+   8. SPARKLES, ESTAMPILLAS TÁCTILES, STICKERS Y NOTAS (OPCIÓN 2)
    ========================================================= */
 function emitGoldSparkles(x, y, count = 14) {
   for (let i = 0; i < count; i++) {
@@ -825,6 +950,37 @@ function emitGoldSparkles(x, y, count = 14) {
   }
 }
 
+function spawnFloatingPhrase(x, y, text, isTv = false) {
+  const pill = document.createElement("span");
+  pill.className = isTv ? "floating-phrase is-tv" : "floating-phrase";
+  pill.textContent = text;
+  pill.style.left = `${x}px`;
+  pill.style.top = `${y - 12}px`;
+  els.sparkleLayer.appendChild(pill);
+
+  gsap.fromTo(
+    pill,
+    { opacity: 0, y: 6, scale: 0.85 },
+    {
+      opacity: 1,
+      y: -36,
+      scale: 1,
+      duration: 0.65,
+      ease: "power2.out",
+      onComplete: () => {
+        gsap.to(pill, {
+          opacity: 0,
+          y: -62,
+          duration: 0.9,
+          delay: 0.55,
+          ease: "power1.in",
+          onComplete: () => pill.remove()
+        });
+      }
+    }
+  );
+}
+
 function setupSvgDrawPaths(selector) {
   const paths = document.querySelectorAll(selector);
   paths.forEach((path) => {
@@ -838,24 +994,21 @@ function setupSvgDrawPaths(selector) {
 function animateStickerCreation() {
   document.querySelectorAll(".sticker").forEach((st, idx) => {
     setTimeout(() => {
-      const rect = st.getBoundingClientRect();
-      if (rect.width > 0) {
-        spawnAsciiMaterialize(rect, ["#ebcc75", "#e84393", "#e6d2ad"], 24);
-      }
-      gsap.to(st, {
-        opacity: 1,
-        clipPath: "inset(0% 0% 0% 0%)",
-        duration: 0.85,
-        ease: "power3.out"
+      materializeElementSeamless(st, {
+        palette: ["#ebcc75", "#e84393", "#e6d2ad"],
+        density: 9,
+        formDuration: 0.6,
+        dissolveDuration: 0.5,
+        onDone: () => st.classList.add("is-alive")
       });
-    }, idx * 280);
+    }, idx * 340);
   });
 }
 
 function decodeAsciiText(targetEl, finalText) {
   if (state.noteDecodeTimer) clearInterval(state.noteDecodeTimer);
   let frame = 0;
-  const totalFrames = Math.min(36, Math.max(18, Math.floor(finalText.length * 0.45)));
+  const totalFrames = Math.min(34, Math.max(18, Math.floor(finalText.length * 0.42)));
 
   state.noteDecodeTimer = setInterval(() => {
     frame++;
@@ -889,24 +1042,38 @@ function bindInteractiveDecorations() {
     el.addEventListener("mouseenter", react);
   });
 
+  // Estampillas táctiles (carta + TV Girl)
+  document.querySelectorAll(".tactile-stamp, .tactile-stamp-tv").forEach((btn) => {
+    btn.addEventListener("click", (evt) => {
+      const rect = btn.getBoundingClientRect();
+      const x = evt.clientX || rect.left + rect.width / 2;
+      const y = evt.clientY || rect.top + rect.height / 2;
+      const isTv = btn.classList.contains("tactile-stamp-tv");
+
+      gsap.fromTo(btn, { scale: 0.86 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.45)" });
+      spawnFloatingPhrase(x, y, btn.dataset.phrase || "siempre tú ♡", isTv);
+      emitGoldSparkles(x, y, 12);
+    });
+  });
+
   document.querySelectorAll(".note-seal").forEach((btn) => {
     btn.addEventListener("click", (evt) => {
       const idx = Number(btn.dataset.note);
       document.querySelectorAll(".note-seal").forEach((b) => b.classList.remove("is-active"));
       btn.classList.add("is-active");
-
       gsap.fromTo(btn, { scale: 0.92 }, { scale: 1, duration: 0.35, ease: "back.out(2.5)" });
 
       els.noteRevealBox.hidden = false;
-      const boxRect = els.noteRevealBox.getBoundingClientRect();
-      spawnAsciiMaterialize(boxRect, ["#ebcc75", "#c83b4e", "#e6d2ad"], 22);
+      els.noteRevealBox.style.opacity = "0";
+      els.noteRevealBox.textContent = `“${CONFIG.hiddenNotes[idx]}”`;
 
-      gsap.fromTo(
-        els.noteRevealBox,
-        { opacity: 0, y: 10, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power2.out" }
-      );
-      decodeAsciiText(els.noteRevealBox, CONFIG.hiddenNotes[idx]);
+      materializeElementSeamless(els.noteRevealBox, {
+        palette: ["#ebcc75", "#c83b4e", "#e6d2ad"],
+        density: 16,
+        formDuration: 0.42,
+        dissolveDuration: 0.4,
+        onSolidify: () => decodeAsciiText(els.noteRevealBox, CONFIG.hiddenNotes[idx])
+      });
 
       emitGoldSparkles(
         evt.clientX || btn.getBoundingClientRect().left + 30,
@@ -916,13 +1083,12 @@ function bindInteractiveDecorations() {
     });
   });
 
-  // Polaroid volteable en 3D en la tarjeta Lovers Rock
+  // Polaroid volteable en 3D
   els.robloxPolaroid.addEventListener("click", (evt) => {
     const flipped = els.robloxPolaroid.classList.toggle("is-flipped");
     els.robloxPolaroid.setAttribute("aria-pressed", String(flipped));
     const rect = els.robloxPolaroid.getBoundingClientRect();
-    spawnAsciiMaterialize(rect, ["#e84393", "#7aa2ff", "#ffffff"], 20);
-    emitGoldSparkles(evt.clientX || rect.left + rect.width / 2, evt.clientY || rect.top + rect.height / 2, 12);
+    emitGoldSparkles(evt.clientX || rect.left + rect.width / 2, evt.clientY || rect.top + rect.height / 2, 14);
   });
 }
 
@@ -997,26 +1163,32 @@ function runTypewriter(text, onComplete) {
 }
 
 function revealExtrasAndWish() {
-  const noteRect = els.hiddenNotes.getBoundingClientRect();
-  spawnAsciiMaterialize(noteRect, ["#ebcc75", "#e6d2ad"], 24);
-  gsap.to(els.hiddenNotes, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" });
-  gsap.fromTo(
-    ".note-seal",
-    { opacity: 0, y: 12, scale: 0.9 },
-    { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.14, ease: "back.out(1.8)" }
-  );
+  gsap.to(els.hiddenNotes, { opacity: 1, duration: 0.4 });
+  document.querySelectorAll(".note-seal").forEach((seal, idx) => {
+    setTimeout(() => {
+      materializeElementSeamless(seal, {
+        palette: ["#ebcc75", "#c83b4e"],
+        density: 8,
+        formDuration: 0.42,
+        dissolveDuration: 0.35
+      });
+    }, idx * 180);
+  });
+
+  gsap.to(els.tactileStamps, { opacity: 1, duration: 0.8, delay: 0.5, ease: "power2.out" });
 
   els.wishCtaWrap.classList.add("is-visible");
-  gsap.to(els.wishCtaWrap, { opacity: 1, y: 0, duration: 0.9, delay: 0.35, ease: "power3.out" });
+  gsap.to(els.wishCtaWrap, { opacity: 1, y: 0, duration: 0.9, delay: 0.65, ease: "power3.out" });
 }
 
 /* =========================================================
-   8. SELLO QUE SE PARTE EN DOS -> APERTURA 3D -> PERGAMINO RASGADO
+   9. SELLO PARTIDO -> DESDOBLE 3D EN 3 PLIEGUES + EMPALME ASCII
    ========================================================= */
 function openEnvelopeSequence() {
   if (state.opened || !state.sealReady) return;
   state.opened = true;
 
+  enableGyroTilt();
   gsap.killTweensOf(els.waxSeal);
   const sealRect = els.waxSeal.getBoundingClientRect();
   const cx = sealRect.left + sealRect.width / 2;
@@ -1027,7 +1199,6 @@ function openEnvelopeSequence() {
   const tl = gsap.timeline();
 
   tl.to(els.envelopeHint, { opacity: 0, y: -10, duration: 0.3, ease: "power2.in" })
-    // Grieta dorada recorriendo el sello de lacre
     .to(els.sealCrackPath, {
       strokeDashoffset: 0,
       duration: 0.24,
@@ -1037,7 +1208,6 @@ function openEnvelopeSequence() {
         emitGoldSparkles(cx, cy, 22);
       }
     }, "<")
-    // División cinematográfica del sello en 2 mitades
     .to(els.sealHalfLeft, { x: -28, y: 14, rotation: -22, opacity: 0, duration: 0.48, ease: "power2.in" })
     .to(els.sealHalfRight, { x: 28, y: 14, rotation: 22, opacity: 0, duration: 0.48, ease: "power2.in" }, "<")
     .to(els.sealCrackPath, { opacity: 0, duration: 0.25 }, "<")
@@ -1055,48 +1225,52 @@ function openEnvelopeSequence() {
       onComplete: () => {
         els.envelopeScene.style.display = "none";
         els.letterShell.hidden = false;
+        els.letterShell.style.opacity = "0";
+
+        // Estado inicial doblado en 3 pliegues 3D
+        gsap.set(els.foldTop, { rotateX: -72, opacity: 0.7 });
+        gsap.set(els.foldBottom, { rotateX: 72, opacity: 0.7 });
 
         const botanicalPaths = setupSvgDrawPaths(".botanical .draw-path, .doodle-path");
         setupSvgDrawPaths("#anieerx-title .anieerx-path");
         setupSvgDrawPaths("#nox-signature .sig-path, #nox-signature .sig-ember, #nox-signature .sig-sheen");
 
-        const cardRect = els.letterShell.getBoundingClientRect();
-        spawnAsciiMaterialize(cardRect, ["#ebcc75", "#e6d2ad", "#c83b4e"], 68);
-
-        const revealTl = gsap.timeline();
-        revealTl
-          .fromTo(
-            els.letterShell,
-            { opacity: 0, scale: 0.9, y: 24 },
-            { opacity: 1, scale: 1, y: 0, duration: 1.05, ease: "power3.out" }
-          )
-          .fromTo(
-            els.cardScanline,
-            { top: "0%", opacity: 0.95 },
-            { top: "100%", opacity: 0, duration: 1.05, ease: "power2.inOut" },
-            "<"
-          )
-          .to(
-            botanicalPaths,
-            { strokeDashoffset: 0, duration: 1.35, stagger: 0.035, ease: "power2.out" },
-            "-=0.4"
-          )
-          .call(animateStickerCreation, null, "-=0.75")
-          .call(() => {
-            animateAnieerxTitle(() => {
-              runTypewriter(CONFIG.letterMessage, () => {
-                setTimeout(() => {
-                  animateFireSignature(revealExtrasAndWish);
-                }, 420);
+        // Empalme continuo ASCII -> Carta sólida + desdoble físico 3D
+        materializeElementSeamless(els.letterShell, {
+          palette: ["#ebcc75", "#e6d2ad", "#c83b4e"],
+          density: 24,
+          formDuration: 0.95,
+          dissolveDuration: 0.7,
+          includeCross: true,
+          onSolidify: () => {
+            const unfoldTl = gsap.timeline();
+            unfoldTl
+              .to(els.foldTop, { rotateX: 0, opacity: 1, duration: 0.95, ease: "power3.out" }, 0.1)
+              .to(els.foldBottom, { rotateX: 0, opacity: 1, duration: 0.95, ease: "power3.out" }, 0.22)
+              .to([els.creaseTop, els.creaseBottom], { opacity: 0.24, duration: 1.1, ease: "power2.out" }, 0.35)
+              .to(
+                botanicalPaths,
+                { strokeDashoffset: 0, duration: 1.35, stagger: 0.035, ease: "power2.out" },
+                "-=0.55"
+              )
+              .call(animateStickerCreation, null, "-=0.75")
+              .call(() => {
+                animateAnieerxTitle(() => {
+                  runTypewriter(CONFIG.letterMessage, () => {
+                    setTimeout(() => {
+                      animateFireSignature(revealExtrasAndWish);
+                    }, 420);
+                  });
+                });
               });
-            });
-          });
+          }
+        });
       }
     });
 }
 
 /* =========================================================
-   9. NIEVE + DESTELLOS Y REGALO SECRETO TV GIRL (DANIELA)
+   10. NIEVE + DESTELLOS Y TARJETA SECRETA TV GIRL (CON EMPALME ASCII)
    ========================================================= */
 function startSnowAndGoldDust() {
   if (state.snowActive) return;
@@ -1139,10 +1313,7 @@ function startSnowAndGoldDust() {
       p.x += p.vx + Math.sin(p.drift) * 0.35;
       p.y += p.vy;
 
-      if (p.y > height + 12) {
-        particles[i] = createParticle(width, height, false);
-        continue;
-      }
+      if (p.y > height + 12) { particles[i] = createParticle(width, height, false); continue; }
       if (p.x < -10) p.x = width + 10;
       if (p.x > width + 10) p.x = -10;
 
@@ -1180,21 +1351,18 @@ function openSecretWish() {
 
   els.secretModal.classList.add("is-open");
   els.secretModal.setAttribute("aria-hidden", "false");
-
-  const cardRect = els.secretCard.getBoundingClientRect();
-  spawnAsciiMaterialize(cardRect, ["#e84393", "#7aa2ff", "#ebcc75"], 54);
+  els.secretCard.style.opacity = "0";
 
   gsap.to(els.secretModal, { opacity: 1, duration: 0.45, ease: "power2.out" });
-  gsap.fromTo(
-    els.secretCard,
-    { scale: 0.9, y: 20, opacity: 0, clipPath: "inset(0% 0% 100% 0%)" },
-    { scale: 1, y: 0, opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.95, ease: "power3.out" }
-  );
-  gsap.fromTo(
-    els.secretScanline,
-    { top: "0%", opacity: 0.95 },
-    { top: "100%", opacity: 0, duration: 0.95, ease: "power2.inOut" }
-  );
+
+  // Empalme continuo ASCII rosa/azul -> Tarjeta Lovers Rock sólida
+  materializeElementSeamless(els.secretCard, {
+    palette: ["#e84393", "#7aa2ff", "#ebcc75"],
+    density: 22,
+    formDuration: 0.85,
+    dissolveDuration: 0.65,
+    includeCross: true
+  });
 }
 
 function closeSecretWish() {
@@ -1206,6 +1374,7 @@ function closeSecretWish() {
     onComplete: () => {
       els.secretModal.classList.remove("is-open");
       els.secretModal.setAttribute("aria-hidden", "true");
+      gsap.set(els.secretCard, { scale: 1, y: 0 });
     }
   });
 }
