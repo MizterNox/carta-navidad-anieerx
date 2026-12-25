@@ -933,6 +933,8 @@ body {
 
 .vinyl-label { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(var(--tv-pink) 0 90deg, var(--tv-blue) 90deg 180deg, var(--tv-pink) 180deg 270deg, var(--tv-blue) 270deg 360deg); border: 3px solid #140f1a; }
 @keyframes spinVinyl { to { transform: rotate(360deg); } }
+.vinyl-disc { cursor: pointer; }
+.vinyl-disc.is-paused { animation-play-state: paused; }
 
 .player-cats { width: 64px; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
 .player-track { display: block; font-family: var(--font-mono); font-size: 0.85rem; color: #fff; }

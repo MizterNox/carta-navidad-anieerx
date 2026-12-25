@@ -70,6 +70,9 @@ const els = {
   secretClose: document.getElementById("secret-close"),
   secretMessage: document.getElementById("secret-message"),
   robloxPolaroid: document.getElementById("roblox-polaroid"),
+  vinylDisc: document.getElementById("vinyl-disc"),
+  playerProgress: document.querySelector(".player-progress"),
+  playerTimes: document.querySelectorAll(".player-times span"),
   musicToggle: document.getElementById("music-toggle"),
   npTrack: document.getElementById("np-track"),
   audioCarta: document.getElementById("audio-carta"),
@@ -103,6 +106,139 @@ const state = {
 };
 
 const ASCII_GLYPHS = [".", ":", "+", "*", "0", "1", "✦", "#"];
+
+/* =========================================================
+   0. VIBRACIÓN HÁPTICA (PUNTO 2) + SONIDOS SINTETIZADOS (PUNTO 6)
+   ========================================================= */
+function haptic(pattern) {
+  try {
+    if (navigator && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch (_) {}
+}
+
+function getSfxContext() {
+  if (state.isPaused) return null;
+  if (!state.audioCtx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try { state.audioCtx = new AudioCtx(); } catch (_) { return null; }
+  }
+  if (state.audioCtx.state === "suspended") state.audioCtx.resume().catch(() => {});
+  return state.audioCtx;
+}
+
+const SFX = {
+  waxCrack() {
+    const ctx = getSfxContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Crujido seco breve + micro golpe cálido
+    const bufLen = Math.floor(ctx.sampleRate * 0.14);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.22));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1650, now);
+    filter.Q.setValueAtTime(1.6, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  },
+
+  paperUnfold() {
+    const ctx = getSfxContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const bufLen = Math.floor(ctx.sampleRate * 0.55);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const env = Math.sin((i / bufLen) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(520, now);
+    filter.frequency.exponentialRampToValueAtTime(1200, now + 0.35);
+    filter.Q.setValueAtTime(0.9, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.14);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  },
+
+  fireCrackle(durationSec = 0.7) {
+    const ctx = getSfxContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const bufLen = Math.floor(ctx.sampleRate * durationSec);
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) {
+      const spark = Math.random() < 0.0035 ? (Math.random() * 2 - 1) * 1.4 : (Math.random() * 2 - 1) * 0.12;
+      const env = Math.sin((i / bufLen) * Math.PI);
+      data[i] = spark * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2200, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  },
+
+  chime(freq = 660) {
+    const ctx = getSfxContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.18);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.3);
+  }
+};
 
 /* =========================================================
    1. MOTOR UNIVERSAL DE EMPALME CONTINUO ASCII -> SÓLIDO (OPCIÓN 2)
@@ -647,6 +783,7 @@ function runSeamlessDigitization() {
           const cy = r.top + r.height / 2;
           spawnFireAt(cx, cy, 10);
           emitGoldSparkles(cx, cy, 18);
+          haptic([24, 30, 14]);
           gsap.fromTo(els.envelope, { scale: 0.985 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.5)" });
         }
       },
@@ -670,6 +807,7 @@ function runSeamlessDigitization() {
         state.sealReady = true;
         els.waxSeal.disabled = false;
         gsap.to(els.waxSeal, { scale: 1.05, duration: 1.45, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        gsap.to(els.envelopeWrapper, { y: -6, duration: 2.6, repeat: -1, yoyo: true, ease: "sine.inOut" });
       }
     }, "-=0.25");
 }
@@ -792,6 +930,10 @@ function getSvgPointInViewport(pathEl, distance) {
 }
 
 function animateFireSignature(onComplete) {
+  if (els.signatureBlock && typeof els.signatureBlock.scrollIntoView === "function") {
+    els.signatureBlock.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
   const inkPaths = els.noxSvg.querySelectorAll(".sig-path");
   const emberPaths = els.noxSvg.querySelectorAll(".sig-ember");
   const sheenPaths = els.noxSvg.querySelectorAll(".sig-sheen");
@@ -821,6 +963,10 @@ function animateFireSignature(onComplete) {
         p: 1,
         duration: durations[idx],
         ease: idx === 2 ? "power2.inOut" : "power1.inOut",
+        onStart: () => {
+          haptic(12);
+          SFX.fireCrackle(durations[idx]);
+        },
         onUpdate: () => {
           const offset = len * (1 - proxy.p);
           inkPath.style.strokeDashoffset = `${offset}`;
@@ -892,10 +1038,18 @@ function crossfadeToWishAudio() {
   }
 }
 
+function formatTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
 function updateMusicButtonUI() {
   els.musicToggle.classList.toggle("is-playing", !state.isPaused);
   els.musicToggle.classList.toggle("is-paused", state.isPaused);
   els.musicToggle.setAttribute("aria-pressed", String(state.isPaused));
+  if (els.vinylDisc) els.vinylDisc.classList.toggle("is-paused", state.isPaused);
 }
 
 function toggleMusic() {
@@ -1037,6 +1191,10 @@ function bindInteractiveDecorations() {
       const x = evt && evt.clientX ? evt.clientX : rect.left + rect.width / 2;
       const y = evt && evt.clientY ? evt.clientY : rect.top + rect.height / 2;
       emitGoldSparkles(x, y, 14);
+      if (evt && evt.type === "click") {
+        haptic(10);
+        SFX.chime(720 + Math.random() * 180);
+      }
     };
     el.addEventListener("click", react);
     el.addEventListener("mouseenter", react);
@@ -1053,6 +1211,8 @@ function bindInteractiveDecorations() {
       gsap.fromTo(btn, { scale: 0.86 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.45)" });
       spawnFloatingPhrase(x, y, btn.dataset.phrase || "siempre tú ♡", isTv);
       emitGoldSparkles(x, y, 12);
+      haptic(10);
+      SFX.chime(isTv ? 840 : 680);
     });
   });
 
@@ -1080,6 +1240,8 @@ function bindInteractiveDecorations() {
         evt.clientY || btn.getBoundingClientRect().top,
         12
       );
+      haptic(12);
+      SFX.chime(600 + idx * 90);
     });
   });
 
@@ -1089,6 +1251,28 @@ function bindInteractiveDecorations() {
     els.robloxPolaroid.setAttribute("aria-pressed", String(flipped));
     const rect = els.robloxPolaroid.getBoundingClientRect();
     emitGoldSparkles(evt.clientX || rect.left + rect.width / 2, evt.clientY || rect.top + rect.height / 2, 14);
+    haptic(12);
+    SFX.paperUnfold();
+  });
+
+  // Vinilo interactivo en tarjeta Lovers Rock (pausa/reanuda música)
+  if (els.vinylDisc) {
+    els.vinylDisc.addEventListener("click", () => {
+      haptic(10);
+      toggleMusic();
+    });
+  }
+
+  // Progreso real de musica-2.mp3 en el mini reproductor
+  els.audioDeseo.addEventListener("timeupdate", () => {
+    if (!els.audioDeseo.duration || !els.playerProgress) return;
+    const pct = (els.audioDeseo.currentTime / els.audioDeseo.duration) * 100;
+    els.playerProgress.style.animation = "none";
+    els.playerProgress.style.width = `${pct.toFixed(1)}%`;
+    if (els.playerTimes.length >= 2) {
+      els.playerTimes[0].textContent = formatTime(els.audioDeseo.currentTime);
+      els.playerTimes[1].textContent = formatTime(els.audioDeseo.duration);
+    }
   });
 }
 
@@ -1207,6 +1391,8 @@ function openEnvelopeSequence() {
 
   enableGyroTilt();
   gsap.killTweensOf(els.waxSeal);
+  gsap.killTweensOf(els.envelopeWrapper);
+  gsap.set(els.envelopeWrapper, { y: 0 });
   const sealRect = els.waxSeal.getBoundingClientRect();
   const cx = sealRect.left + sealRect.width / 2;
   const cy = sealRect.top + sealRect.height / 2;
@@ -1221,6 +1407,8 @@ function openEnvelopeSequence() {
       duration: 0.24,
       ease: "power2.out",
       onComplete: () => {
+        haptic([18, 25, 35]);
+        SFX.waxCrack();
         spawnFireAt(cx, cy, 8);
         emitGoldSparkles(cx, cy, 22);
       }
@@ -1260,6 +1448,8 @@ function openEnvelopeSequence() {
           dissolveDuration: 0.7,
           includeCross: true,
           onSolidify: () => {
+            haptic(14);
+            SFX.paperUnfold();
             const unfoldTl = gsap.timeline();
             unfoldTl
               .to(els.foldTop, { rotateX: 0, opacity: 1, duration: 0.95, ease: "power3.out" }, 0.1)
@@ -1365,20 +1555,32 @@ function openSecretWish() {
 
   const btnRect = els.wishBtn.getBoundingClientRect();
   emitGoldSparkles(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 24);
+  haptic([16, 24, 22]);
+  SFX.chime(784);
 
   els.secretModal.classList.add("is-open");
   els.secretModal.setAttribute("aria-hidden", "false");
   els.secretCard.style.opacity = "0";
+  gsap.set(".polaroid-flip-scene, .mini-player", { opacity: 0, y: 16 });
 
   gsap.to(els.secretModal, { opacity: 1, duration: 0.45, ease: "power2.out" });
 
-  // Empalme continuo ASCII rosa/azul -> Tarjeta Lovers Rock sólida
+  // Empalme continuo ASCII rosa/azul -> Tarjeta Lovers Rock sólida + entrada coreografiada
   materializeElementSeamless(els.secretCard, {
     palette: ["#e84393", "#7aa2ff", "#ebcc75"],
     density: 22,
     formDuration: 0.85,
     dissolveDuration: 0.65,
-    includeCross: true
+    includeCross: true,
+    onSolidify: () => {
+      gsap.to(".polaroid-flip-scene, .mini-player", {
+        opacity: 1,
+        y: 0,
+        duration: 0.65,
+        stagger: 0.16,
+        ease: "back.out(1.4)"
+      });
+    }
   });
 }
 
