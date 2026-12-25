@@ -541,10 +541,16 @@ function enableGyroTilt() {
 function applySheenOnly(nx, ny) {
   state.tiltX += (nx - state.tiltX) * 0.14;
   state.tiltY += (ny - state.tiltY) * 0.14;
-  const sx = state.tiltX * 22;
-  const sy = state.tiltY * 22;
-  if (els.letterSheen && !els.letterShell.hidden) els.letterSheen.style.transform = `translate3d(${sx.toFixed(1)}%, ${sy.toFixed(1)}%, 0)`;
-  if (els.secretSheen && els.secretModal.classList.contains("is-open")) els.secretSheen.style.transform = `translate3d(${sx.toFixed(1)}%, ${sy.toFixed(1)}%, 0)`;
+  const sx = `${(50 + state.tiltX * 26).toFixed(1)}%`;
+  const sy = `${(50 + state.tiltY * 26).toFixed(1)}%`;
+  if (els.letterSheen && !els.letterShell.hidden) {
+    els.letterSheen.style.setProperty("--sx", sx);
+    els.letterSheen.style.setProperty("--sy", sy);
+  }
+  if (els.secretSheen && els.secretModal.classList.contains("is-open")) {
+    els.secretSheen.style.setProperty("--sx", sx);
+    els.secretSheen.style.setProperty("--sy", sy);
+  }
 }
 
 /* =========================================================
