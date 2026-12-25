@@ -40,83 +40,83 @@ const CONFIG = {
     { src: "video/clip-1.mp4", ch: "CH 01", caption: "Merry Christmas, twin — gatito saxofonista" },
     { src: "video/clip-2.mp4", ch: "CH 02", caption: "Un saludo desde la nieve para ti" }
   ],
-  // Letra completa de TV Girl — Lovers Rock sincronizada al segundo exacto (solo "INTRO", sin números)
+  // Letra completa de TV Girl — Lovers Rock sincronizada al medio segundo exacto con audio/musica-2.mp3
   loversRockBlocks: [
     { type: "heading", text: "───  I N T R O  ───" },
     { type: "art", src: "img/tv-portrait.jpg", caption: "tv girl · lovers rock", cols: 48, height: 240 },
     {
       type: "stanza",
       lines: [
-        { t: 21.0, text: "Are you sick of me?" },
+        { t: 22.0, text: "Are you sick of me?" },
         { t: 25.0, text: "Would you like to be?" },
-        { t: 29.0, text: "I'm trying to tell you something" },
-        { t: 33.0, text: "Something that I already said" },
-        { t: 37.0, text: "You like a pretty boy" },
-        { t: 41.0, text: "With a pretty voice" },
-        { t: 45.0, text: "Who is trying to sell you something" },
-        { t: 49.0, text: "Something that you already have" }
+        { t: 28.0, text: "I'm trying to tell you something" },
+        { t: 31.0, text: "Something that I already said" },
+        { t: 34.0, text: "You like a pretty boy" },
+        { t: 37.0, text: "With a pretty voice" },
+        { t: 40.0, text: "Who is trying to sell you something" },
+        { t: 43.0, text: "Something that you already have" }
       ]
     },
     { type: "art", src: "img/tv-cats.jpg", caption: "navy blue & baby pink", cols: 48, height: 240 },
     {
       type: "stanza",
       lines: [
-        { t: 53.0, text: "But if you're too drunk to drive, and the music is right" },
-        { t: 57.0, text: "She might let you stay, but just for the night" },
-        { t: 61.0, text: "And if she grabs for your hand, and drags you along" },
-        { t: 65.0, text: "She might want a kiss before the end of this song" },
-        { t: 69.0, text: "Because love can burn like a cigarette" },
-        { t: 74.0, text: "And leave you with nothing" },
-        { t: 78.0, text: "And leave you with nothing" }
+        { t: 46.5, text: "But if you're too drunk to drive, and the music is right" },
+        { t: 50.5, text: "She might let you stay, but just for the night" },
+        { t: 54.5, text: "And if she grabs for your hand, and drags you along" },
+        { t: 58.5, text: "She might want a kiss before the end of this song" },
+        { t: 62.5, text: "Because love can burn like a cigarette" },
+        { t: 66.5, text: "And leave you with nothing" },
+        { t: 70.5, text: "And leave you with nothing" }
       ]
     },
     { type: "art", src: "img/tv-flowers.jpg", caption: "while the others talked...", cols: 46, height: 220 },
     {
       type: "stanza",
       lines: [
-        { t: 86.0, text: "While the others talked" },
-        { t: 90.0, text: "We were listenin' to Lover's Rock" },
-        { t: 94.0, text: "In her bedroom" },
-        { t: 98.0, text: "In her bedroom" },
-        { t: 102.0, text: "And if you start to kiss" },
-        { t: 106.0, text: "And the record skips" },
-        { t: 110.0, text: "Flip it over" },
-        { t: 114.0, text: "And sit a little closer" }
+        { t: 83.0, text: "While the others talked" },
+        { t: 86.5, text: "We were listenin' to Lover's Rock" },
+        { t: 90.0, text: "In her bedroom" },
+        { t: 93.5, text: "In her bedroom" },
+        { t: 97.0, text: "And if you start to kiss" },
+        { t: 100.5, text: "And the record skips" },
+        { t: 104.5, text: "Flip it over" },
+        { t: 108.5, text: "And sit a little closer" }
       ]
     },
     {
       type: "stanza",
       lines: [
-        { t: 118.0, text: "But if you're too drunk to drive, and the music is right" },
-        { t: 122.0, text: "She might let you stay, but just for the night" },
-        { t: 126.0, text: "And if she grabs for your hand, and drags you along" },
-        { t: 130.0, text: "She might want a kiss before the end of this song" },
-        { t: 134.0, text: "Because love can burn like a cigarette" },
-        { t: 139.0, text: "And leave you with nothing" },
-        { t: 143.0, text: "And leave you with nothing" }
+        { t: 119.5, text: "But if you're too drunk to drive, and the music is right" },
+        { t: 123.5, text: "She might let you stay, but just for the night" },
+        { t: 127.5, text: "And if she grabs for your hand, and drags you along" },
+        { t: 131.5, text: "She might want a kiss before the end of this song" },
+        { t: 135.5, text: "Because love can burn like a cigarette" },
+        { t: 139.5, text: "And leave you with nothing" },
+        { t: 143.5, text: "And leave you with nothing" }
       ]
     },
     { type: "art", src: "img/tv-eyes.jpg", caption: "if i was the moon...", cols: 46, height: 310 },
     {
       type: "stanza",
       lines: [
-        { t: 150.0, text: "Now, how many men have you kissed?", role: "dialogue-a" },
-        { t: 153.0, text: "Very few", role: "dialogue-b" },
-        { t: 155.0, text: "But you offered me a kiss, why?", role: "dialogue-a" },
-        { t: 158.0, text: "Such a foolish reason, I'm afraid", role: "dialogue-b" },
-        { t: 162.0, text: "I just wanted to kiss you", role: "dialogue-b" }
+        { t: 153.0, text: "Now, how many men have you kissed?", role: "dialogue-a" },
+        { t: 156.0, text: "Very few", role: "dialogue-b" },
+        { t: 157.5, text: "But you offered me a kiss, why?", role: "dialogue-a" },
+        { t: 160.0, text: "Such a foolish reason, I'm afraid", role: "dialogue-b" },
+        { t: 163.0, text: "I just wanted to kiss you", role: "dialogue-b" }
       ]
     },
     {
       type: "stanza",
       lines: [
-        { t: 166.0, text: "Do-do, do-do-do-do-do-do" },
-        { t: 170.0, text: "Do-do, do-do-do-do-do" },
-        { t: 174.0, text: "Do-do, do-do-do-do-do-do" },
-        { t: 178.0, text: "Do-do, do-do-do-do-do" },
-        { t: 182.0, text: "Because love can burn like a cigarette (do-do, do-do-do-do-do-do, do-do, do-do-do-do-do)" },
+        { t: 165.5, text: "Do-do, do-do-do-do-do-do" },
+        { t: 169.5, text: "Do-do, do-do-do-do-do" },
+        { t: 173.5, text: "Do-do, do-do-do-do-do-do" },
+        { t: 177.5, text: "Do-do, do-do-do-do-do" },
+        { t: 181.5, text: "Because love can burn like a cigarette (do-do, do-do-do-do-do-do, do-do, do-do-do-do-do)" },
         { t: 189.0, text: "And leave you alone with nothing (do-do, do-do-do-do-do)" },
-        { t: 197.0, text: "And leave you alone with nothing (do)" }
+        { t: 196.0, text: "And leave you alone with nothing (do)" }
       ]
     }
   ],
@@ -235,8 +235,8 @@ const els = {
 };
 
 const TRACKS = [
-  { el: els.audioCarta, name: "Lovers Rock · Inst.", sideB: false },
-  { el: els.audioDeseo, name: "Side B · Not Allowed", sideB: true },
+  { el: els.audioCarta, name: "Pista I · Invierno", sideB: false },
+  { el: els.audioDeseo, name: "Side B · Lovers Rock", sideB: true },
   { el: els.audioHarvey, name: "Bonus · Harvey (Her's)", sideB: false },
   { el: els.audioCreep, name: "Bonus · Creep (Radiohead)", sideB: true }
 ];
@@ -1438,10 +1438,10 @@ function buildSyncedLyricsCard() {
         btn.textContent = ln.text;
         btn.dataset.time = String(ln.t);
         btn.addEventListener("click", () => {
-          switchToTrack(0, true);
-          els.audioCarta.currentTime = ln.t;
+          switchToTrack(1, true);
+          els.audioDeseo.currentTime = ln.t;
           if (state.isPaused) toggleMusic();
-          else els.audioCarta.play().catch(() => {});
+          else els.audioDeseo.play().catch(() => {});
           syncLyricsToTime(ln.t, true);
           haptic(8);
         });
@@ -1473,7 +1473,7 @@ function decodeLineFlash(nodeObj) {
 
 function syncLyricsToTime(curSec, forceScroll = false) {
   if (!els.lyricsModal.classList.contains("is-open")) return;
-  const dur = els.audioCarta.duration || 213;
+  const dur = els.audioDeseo.duration || 213;
   els.lyricsCurTime.textContent = formatTime(curSec);
   els.lyricsDurTime.textContent = formatTime(dur);
   els.lyricsProgressFill.style.width = `${Math.min(100, (curSec / dur) * 100).toFixed(1)}%`;
@@ -1499,7 +1499,7 @@ function syncLyricsToTime(curSec, forceScroll = false) {
 }
 
 function updateLyricsPlayButtonUI() {
-  const playingLovers = state.trackIdx === 0 && !state.isPaused && !els.audioCarta.paused;
+  const playingLovers = state.trackIdx === 1 && !state.isPaused && !els.audioDeseo.paused;
   els.lyricsPlayIco.innerHTML = playingLovers ? '<use href="#ico-pause"/>' : '<use href="#ico-play"/>';
   els.lyricsPlayLabel.textContent = playingLovers ? "Pausar sincronización" : "Reproducir sincronizado";
 }
@@ -1508,6 +1508,21 @@ function openLyricsModal() {
   state.sideBMode = true;
   buildSyncedLyricsCard();
   state.activeLyricIdx = -1;
+
+  // Inicia TV Girl — Lovers Rock (audioDeseo = audio/musica-2.mp3) sincrónicamente dentro del toque para evitar bloqueo móvil
+  els.audioDeseo.currentTime = 0;
+  if (state.isPaused) {
+    state.isPaused = false;
+    updateMusicButtonUI();
+  }
+  if (state.trackIdx === 1) {
+    els.audioDeseo.volume = CONFIG.targetVolume;
+    els.audioDeseo.play().catch(() => {});
+  } else {
+    switchToTrack(1, true);
+  }
+  updateLyricsPlayButtonUI();
+  syncLyricsToTime(0);
 
   els.lyricsModal.classList.add("is-open");
   els.lyricsModal.setAttribute("aria-hidden", "false");
@@ -1520,12 +1535,8 @@ function openLyricsModal() {
     palette: ["#ff4fa3", "#7aa2ff", "#ffffff"],
     density: 22, formDuration: 0.72, dissolveDuration: 0.54, includeCross: true,
     onSolidify: () => {
-      // Inicia sincronizada con Lovers Rock (audioCarta) desde el inicio si estaba en otra pista
-      if (state.trackIdx !== 0) switchToTrack(0, true);
-      if (els.audioCarta.currentTime > 195 || els.audioCarta.currentTime < 1) els.audioCarta.currentTime = 0;
-      if (!state.isPaused) els.audioCarta.play().catch(() => {});
       updateLyricsPlayButtonUI();
-      syncLyricsToTime(els.audioCarta.currentTime);
+      syncLyricsToTime(els.audioDeseo.currentTime);
     }
   });
   haptic(14); SFX.chime(720);
@@ -2131,16 +2142,16 @@ function bindInteractions() {
     haptic(10); SFX.chime(760);
   });
 
-  // Synced ASCII Lyrics Player Controls
+  // Synced ASCII Lyrics Player Controls (strictly synced to audioDeseo = TV Girl Lovers Rock)
   els.lyricsPlayBtn.addEventListener("click", () => {
-    if (state.trackIdx !== 0) switchToTrack(0, true);
-    if (state.isPaused || els.audioCarta.paused) {
+    if (state.trackIdx !== 1) switchToTrack(1, true);
+    if (state.isPaused || els.audioDeseo.paused) {
       state.isPaused = false;
-      els.audioCarta.volume = CONFIG.targetVolume;
-      els.audioCarta.play().catch(() => {});
+      els.audioDeseo.volume = CONFIG.targetVolume;
+      els.audioDeseo.play().catch(() => {});
     } else {
       state.isPaused = true;
-      els.audioCarta.pause();
+      els.audioDeseo.pause();
     }
     updateMusicButtonUI();
   });
@@ -2148,17 +2159,14 @@ function bindInteractions() {
   els.lyricsProgressTrack.addEventListener("click", (evt) => {
     const r = els.lyricsProgressTrack.getBoundingClientRect();
     const frac = Math.max(0, Math.min(1, (evt.clientX - r.left) / r.width));
-    const dur = els.audioCarta.duration || 213;
-    switchToTrack(0, true);
-    els.audioCarta.currentTime = frac * dur;
-    syncLyricsToTime(els.audioCarta.currentTime, true);
+    const dur = els.audioDeseo.duration || 213;
+    switchToTrack(1, true);
+    els.audioDeseo.currentTime = frac * dur;
+    syncLyricsToTime(els.audioDeseo.currentTime, true);
   });
 
-  els.audioCarta.addEventListener("timeupdate", () => {
-    if (els.lyricsModal.classList.contains("is-open")) syncLyricsToTime(els.audioCarta.currentTime);
-  });
-  els.audioCarta.addEventListener("play", updateLyricsPlayButtonUI);
-  els.audioCarta.addEventListener("pause", updateLyricsPlayButtonUI);
+  els.audioDeseo.addEventListener("play", updateLyricsPlayButtonUI);
+  els.audioDeseo.addEventListener("pause", updateLyricsPlayButtonUI);
 
   // Álbum fotos: cortina luminosa al tocar + ⤢ lightbox
   document.querySelectorAll(".ascii-photo-tile").forEach((tile) => {
@@ -2230,6 +2238,7 @@ function bindInteractions() {
   els.vinylCanvas.addEventListener("click", () => { haptic(10); toggleMusic(); });
 
   els.audioDeseo.addEventListener("timeupdate", () => {
+    if (els.lyricsModal.classList.contains("is-open")) syncLyricsToTime(els.audioDeseo.currentTime);
     if (!els.audioDeseo.duration || !els.playerProgress) return;
     els.playerProgress.style.width = `${((els.audioDeseo.currentTime / els.audioDeseo.duration) * 100).toFixed(1)}%`;
     if (els.playerTimes.length >= 2) {
