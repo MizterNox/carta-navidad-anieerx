@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
-  <!-- Hidden SVG path geometry source for faithful Anieerx♡ and Nox ASCII rendering -->
+  <!-- Hidden SVG path geometry source for faithful handwritten Anieerx♡ and Nox -->
   <svg class="svg-defs" aria-hidden="true">
     <path id="src-anieerx-1" d="M 46 116 C 68 78, 92 42, 118 22 C 106 52, 92 84, 78 112 M 44 64 C 24 62, 22 40, 42 36 C 62 32, 68 50, 52 60 C 74 62, 100 58, 124 54" />
     <path id="src-anieerx-2" d="M 118 98 C 124 80, 134 74, 138 96 C 144 76, 154 74, 156 96 C 160 100, 168 94, 174 80 C 172 96, 178 102, 188 94 C 200 84, 204 72, 194 74 C 184 76, 184 98, 200 98 C 214 98, 224 84, 222 74 C 214 72, 210 96, 226 98 C 238 98, 246 84, 250 74 C 254 84, 256 98, 266 96 C 276 94, 286 82, 294 74 C 284 88, 276 102, 274 114 C 272 128, 288 134, 306 124 C 318 118, 326 104, 338 98 C 350 92, 364 102, 356 114 C 368 118, 366 134, 348 134 C 330 134, 314 122, 306 124" />
@@ -22,12 +22,23 @@
     <path id="src-nox-3" d="M 186 68 C 202 88, 218 106, 232 122 C 254 88, 286 46, 326 18 C 276 58, 230 96, 184 134 C 138 166, 74 176, 34 160 C 18 152, 18 136, 40 128" />
   </svg>
 
-  <!-- Fullscreen live ASCII Winter Night Sky (snow, moon, pines, shooting stars, ripples) -->
+  <!-- Fullscreen nocturnal winter sky: snow, Braille crescent moon, 3D rotating Christmas tree, pines, shooting stars -->
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="crt-scanlines" aria-hidden="true"></div>
   <div id="grain-overlay" aria-hidden="true"></div>
   <div id="sparkle-layer" aria-hidden="true"></div>
+
+  <!-- Side A -> Side B Cassette Transition Overlay -->
+  <div id="cassette-transition" class="cassette-transition" aria-hidden="true">
+    <div class="cassette-box">
+      <div class="cassette-frame">╭───────────────────────────╮</div>
+      <div class="cassette-title">SIDE A  ──▶  SIDE B</div>
+      <div class="cassette-reels">│  ( ◉ ) ═══════════ ( ◉ )  │</div>
+      <div class="cassette-sub">♪ LOVERS ROCK · PARA DANIELA ♪</div>
+      <div class="cassette-frame">╰───────────────────────────╯</div>
+    </div>
+  </div>
 
   <audio id="audio-carta" loop preload="auto" crossorigin="anonymous">
     <source src="audio/musica-1.mp3" type="audio/mpeg" />
@@ -45,18 +56,18 @@
       <rect class="wave-bar bar-5" x="31" y="9" width="3" height="6" rx="1.5" />
     </svg>
     <span class="now-playing">
-      <span class="np-sub">Sonando</span>
+      <span class="np-sub">Sonando <span id="mini-eq" class="mini-eq" aria-hidden="true">▁▃▅▃▁</span></span>
       <span id="np-track" class="np-track">Pista I · Invierno</span>
     </span>
   </button>
 
   <main class="stage" id="stage">
-    <!-- ACTO 1: Sobre 100% ASCII + Terminal snowlight.py -->
-    <section class="envelope-scene" id="envelope-scene" aria-label="Sobre navideño en arte ASCII">
-      <p class="envelope-hint" id="envelope-hint">[ toca el sello borgoña para abrir la carta ]</p>
+    <!-- ACTO 1: Sobre nocturno luminoso + terminal -->
+    <section class="envelope-scene" id="envelope-scene" aria-label="Sobre navideño interactivo">
+      <p class="envelope-hint" id="envelope-hint">✦ toca el sello borgoña para abrir la carta ✦</p>
 
       <div class="ascii-envelope-box" id="ascii-envelope-box">
-        <canvas id="envelope-ascii-canvas" width="440" height="300" role="button" tabindex="0" aria-label="Romper sello de lacre ASCII y abrir la carta"></canvas>
+        <canvas id="envelope-ascii-canvas" width="440" height="300" role="button" tabindex="0" aria-label="Romper sello de lacre y abrir la carta"></canvas>
       </div>
 
       <div class="code-terminal" id="code-terminal">
@@ -70,77 +81,76 @@
       </div>
     </section>
 
-    <!-- ACTO 2 & 3: Carta Nocturna + Botánica + Anieerx♡ + Fuego Nox -->
+    <!-- ACTO 2 & 3: Carta Nocturna con Botánica Viva, Caligrafía Magnética Anieerx♡ y Fuego Vivo Nox -->
     <article class="ascii-letter-panel" id="letter-panel" aria-label="Carta navideña para Anieerx" hidden>
       <div class="panel-sheen" id="letter-sheen" aria-hidden="true"></div>
+      <span class="corner-ornament tl" aria-hidden="true">╭─✦</span>
+      <span class="corner-ornament tr" aria-hidden="true">✦─╮</span>
+      <span class="corner-ornament bl" aria-hidden="true">╰─☾</span>
+      <span class="corner-ornament br" aria-hidden="true">☾─╯</span>
 
-      <!-- Marco botánico superior ASCII (acebo verde pino, flores borgoña y estrellas doradas) -->
-      <pre class="ascii-botanical-bar top-botanical" id="botanical-top" aria-hidden="true">
-  <span class="ab-pine">~*.,_</span> <span class="ab-gold">✦</span>  <span class="ab-pine">.-""-.</span>   <span class="ab-red">@</span><span class="ab-pine">\</span><span class="ab-red">@</span>     <span class="ab-gold">·  25 · 12 · NAVIDAD  ·</span>     <span class="ab-red">@</span><span class="ab-pine">/</span><span class="ab-red">@</span>   <span class="ab-pine">.-""-.</span>  <span class="ab-gold">✦</span> <span class="ab-pine">_,.~*</span>
-  <span class="ab-pine">`._</span><span class="ab-red">(*)</span><span class="ab-pine">_.'</span>  <span class="ab-gold">·</span>   <span class="ab-pine">`---'</span><span class="ab-gold">  *</span>                               <span class="ab-gold">*  </span><span class="ab-pine">`---'</span>   <span class="ab-gold">·</span>  <span class="ab-pine">'._</span><span class="ab-red">(*)</span><span class="ab-pine">_.'</span></pre>
+      <!-- Botánica navideña interactiva en vivo (Nochebuenas, acebo y estrellas que rebotan al tocar) -->
+      <div class="botanical-canvas-wrap">
+        <canvas id="botanical-canvas" width="600" height="72" aria-label="Flores de Nochebuena y acebo navideño interactivo"></canvas>
+      </div>
 
       <header class="ascii-letter-header">
         <div class="header-row">
-          <span class="ascii-moon-mini" aria-hidden="true">   _.._
- .' .-'`
-/  /   ✦
-|  |
-\  '.___.;
- '._  _.'</span>
+          <span class="date-tag">25 · XII</span>
           <span class="para-tag">PARA</span>
-          <button class="ascii-sticker-btn" type="button" data-img="stickers/cat-black-collar.png" data-caption="gatito curioso ✦" aria-label="Sticker ASCII gatito negro">
-            <canvas class="ascii-thumb-canvas" data-src="stickers/cat-black-collar.png" data-cols="24" width="72" height="78"></canvas>
+          <button class="ascii-sticker-btn" type="button" data-caption="gatito curioso ✦" aria-label="Gatito negro curioso">
+            <canvas class="braille-thumb-canvas" data-src="stickers/cat-black-collar.png" data-cols="20" width="76" height="82"></canvas>
           </button>
         </div>
 
-        <!-- Caligrafía exacta de "Anieerx ♡" renderizada en glifos ASCII luminosos -->
+        <!-- Caligrafía exacta "Anieerx ♡" formada por magnetismo de partículas luminosas -->
         <div class="anieerx-canvas-wrap">
           <canvas id="anieerx-ascii-canvas" width="440" height="150" aria-label="Anieerx"></canvas>
         </div>
 
-        <div class="ascii-divider" aria-hidden="true">────────── ✦ ──────────</div>
+        <div class="unicode-divider" aria-hidden="true">─── ✦ ─── ☾ ─── ✦ ───</div>
       </header>
 
-      <!-- Cuerpo de la carta: digitalización carácter por carácter desde ASCII -->
+      <!-- Cuerpo de la carta: revelación por densidad de fósforo + copos que aterrizan -->
       <section class="letter-body" aria-live="polite">
         <div id="letter-text" class="ascii-letter-text"></div>
       </section>
 
-      <!-- 3 Notas secretas en ASCII -->
-      <section class="hidden-notes" id="hidden-notes" aria-label="Notas secretas">
-        <p class="ascii-section-label">/* tres pequeños secretos para ti */</p>
+      <!-- 3 Notas secretas con marcos tejidos -->
+      <section class="hidden-notes reveal-on-scroll" id="hidden-notes" aria-label="Notas secretas">
+        <p class="ascii-section-label">✦ tres pequeños secretos para ti ✦</p>
         <div class="notes-grid">
-          <button class="note-seal" type="button" data-note="0">[ ✦ Lo que admiro ]</button>
-          <button class="note-seal" type="button" data-note="1">[ ☾ Mi calma ]</button>
-          <button class="note-seal" type="button" data-note="2">[ ♡ Una promesa ]</button>
+          <button class="note-seal" type="button" data-note="0">✦ Lo que admiro</button>
+          <button class="note-seal" type="button" data-note="1">☾ Mi calma</button>
+          <button class="note-seal" type="button" data-note="2">♡ Una promesa</button>
         </div>
         <div class="note-reveal-box" id="note-reveal-box" aria-live="polite" hidden></div>
       </section>
 
-      <!-- Estampillas táctiles ASCII + gatito sonrojado ASCII -->
-      <div class="tactile-stamps" id="tactile-stamps" aria-label="Sellos táctiles">
-        <button class="ascii-sticker-btn" type="button" data-img="stickers/cat-blush-white.png" data-caption="gatito sonrojado ♡" aria-label="Sticker ASCII gatito blanco">
-          <canvas class="ascii-thumb-canvas" data-src="stickers/cat-blush-white.png" data-cols="24" width="70" height="68"></canvas>
+      <!-- Estampillas táctiles + gatito sonrojado en Braille HD -->
+      <div class="tactile-stamps reveal-on-scroll" id="tactile-stamps" aria-label="Sellos táctiles">
+        <button class="ascii-sticker-btn" type="button" data-caption="gatito sonrojado ♡" aria-label="Gatito blanco sonrojado">
+          <canvas class="braille-thumb-canvas" data-src="stickers/cat-blush-white.png" data-cols="20" width="74" height="72"></canvas>
         </button>
-        <button class="tactile-stamp" type="button" data-phrase="te pienso siempre ✦">[25·12]</button>
-        <button class="tactile-stamp stamp-heart" type="button" data-phrase="mi lugar seguro ♥">[ ♥ ]</button>
-        <button class="tactile-stamp stamp-moon" type="button" data-phrase="mi luna bonita ☾">[ ☾ ]</button>
+        <button class="tactile-stamp" type="button" data-phrase="te pienso siempre ✦">╭25·12╮</button>
+        <button class="tactile-stamp stamp-heart" type="button" data-phrase="mi lugar seguro ♥">╭ ♥ ╮</button>
+        <button class="tactile-stamp stamp-moon" type="button" data-phrase="mi luna bonita ☾">╭ ☾ ╮</button>
       </div>
 
-      <!-- Pie: Gatito con audífonos ASCII + Firma Nox con FUEGO ASCII REAL -->
+      <!-- Pie: Gatito con audífonos en Braille HD + Firma Nox con FUEGO Y BRASAS VIVAS -->
       <footer class="letter-footer">
         <div class="footer-sign-row">
-          <button class="ascii-sticker-btn" type="button" data-img="stickers/cat-headphones.png" data-caption="escuchando nuestra música ♪" aria-label="Sticker ASCII gatito con audífonos">
-            <canvas class="ascii-thumb-canvas" data-src="stickers/cat-headphones.png" data-cols="22" width="66" height="84"></canvas>
+          <button class="ascii-sticker-btn" type="button" data-caption="escuchando nuestra música ♪" aria-label="Gatito con audífonos">
+            <canvas class="braille-thumb-canvas" data-src="stickers/cat-headphones.png" data-cols="19" width="70" height="88"></canvas>
           </button>
 
           <div class="signature-block" id="signature-block">
             <p class="signature-closing">Con todo mi cariño y mi alma,</p>
-            <canvas id="nox-fire-canvas" width="380" height="190" role="button" tabindex="0" aria-label="Firma Nox escrita con fuego ASCII (toca para reavivar las llamas)"></canvas>
+            <canvas id="nox-fire-canvas" width="380" height="190" role="button" tabindex="0" aria-label="Firma Nox escrita con fuego (toca para avivar las llamas)"></canvas>
           </div>
         </div>
 
-        <!-- Dos regalos secretos: Álbum de 4 fotos + Deseo de Navidad Lovers Rock -->
+        <!-- Dos regalos secretos: Álbum de recuerdos + Deseo de Navidad Lovers Rock -->
         <div class="wish-cta-wrap" id="wish-cta-wrap">
           <button id="album-btn" class="ascii-btn-secondary" type="button">
             <span>📸 Abrir nuestros recuerdos</span>
@@ -152,11 +162,13 @@
       </footer>
     </article>
 
-    <!-- ACTO 4A: Regalo Escondido #1 — Álbum de 4 fotos -->
+    <!-- ACTO 4A: Regalo Escondido #1 — Álbum de 4 fotos en Braille HD con cortina de revelado -->
     <section class="secret-modal" id="album-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="album-title">
       <div class="secret-backdrop" id="album-backdrop"></div>
       <div class="secret-scroll-wrap" id="album-scroll-wrap">
         <div class="ascii-modal-card album-card" id="album-card">
+          <span class="corner-ornament tl" aria-hidden="true">╭─✦</span>
+          <span class="corner-ornament tr" aria-hidden="true">✦─╮</span>
           <button id="album-close" class="secret-close" type="button" aria-label="Cerrar álbum">×</button>
           <span class="modal-tag">✦ TOCA CADA FOTO PARA REVELARLA ✦</span>
           <h2 id="album-title" class="album-title">Pequeños instantes contigo</h2>
@@ -165,8 +177,9 @@
           <div class="ascii-photo-grid">
             <div class="ascii-photo-tile" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles ✦">
               <div class="photo-dual-frame">
-                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-1.jpg" data-cols="54" width="324" height="356"></canvas>
+                <canvas class="braille-photo-canvas" data-src="img/recuerdo-1.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-1.jpg" alt="Pequeña cámara plateada de recuerdo" />
+                <div class="reveal-curtain-bar" aria-hidden="true"></div>
                 <span class="tile-mode-tag">✦</span>
               </div>
               <div class="tile-footer">
@@ -177,8 +190,9 @@
 
             <div class="ascii-photo-tile" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito ♡">
               <div class="photo-dual-frame">
-                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-2.jpg" data-cols="54" width="324" height="356"></canvas>
+                <canvas class="braille-photo-canvas" data-src="img/recuerdo-2.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-2.jpg" alt="Selfie juntos apoyados" />
+                <div class="reveal-curtain-bar" aria-hidden="true"></div>
                 <span class="tile-mode-tag">✦</span>
               </div>
               <div class="tile-footer">
@@ -189,8 +203,9 @@
 
             <div class="ascii-photo-tile" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo ☾">
               <div class="photo-dual-frame">
-                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-3.jpg" data-cols="54" width="324" height="356"></canvas>
+                <canvas class="braille-photo-canvas" data-src="img/recuerdo-3.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-3.jpg" alt="Selfie juntos en el pasto" />
+                <div class="reveal-curtain-bar" aria-hidden="true"></div>
                 <span class="tile-mode-tag">✦</span>
               </div>
               <div class="tile-footer">
@@ -201,8 +216,9 @@
 
             <div class="ascii-photo-tile" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti ♥">
               <div class="photo-dual-frame">
-                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-4.jpg" data-cols="54" width="324" height="356"></canvas>
+                <canvas class="braille-photo-canvas" data-src="img/recuerdo-4.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-4.jpg" alt="Selfie cercana juntos" />
+                <div class="reveal-curtain-bar" aria-hidden="true"></div>
                 <span class="tile-mode-tag">✦</span>
               </div>
               <div class="tile-footer">
@@ -221,6 +237,8 @@
       <div class="secret-scroll-wrap" id="secret-scroll-wrap">
         <div class="ascii-modal-card tvgirl-card" id="secret-card">
           <div class="panel-sheen tv-sheen" id="secret-sheen" aria-hidden="true"></div>
+          <span class="corner-ornament tl tv-orn" aria-hidden="true">╭─✦</span>
+          <span class="corner-ornament tr tv-orn" aria-hidden="true">✦─╮</span>
           <button id="secret-close" class="secret-close" type="button" aria-label="Cerrar tarjeta secreta">×</button>
 
           <div class="tv-header">
@@ -230,15 +248,16 @@
           </div>
 
           <div class="tv-scrapbook-grid">
-            <!-- Polaroid 3D volteable (Roblox en ASCII a color + toggle foto original + reverso secreto) -->
+            <!-- Polaroid 3D volteable (Braille HD neón + cortina de revelado a foto original + reverso secreto) -->
             <div class="polaroid-flip-scene">
               <div id="roblox-polaroid" class="roblox-polaroid" role="button" tabindex="0" aria-label="Toca para voltear la Polaroid y ver la dedicatoria" aria-pressed="false">
                 <span class="pink-tape" aria-hidden="true"></span>
                 <div class="polaroid-inner">
                   <div class="polaroid-face polaroid-front">
                     <div class="roblox-img-box">
-                      <canvas id="roblox-ascii-canvas" class="ascii-photo-canvas" data-src="img/anieerx-nox.jpg" data-cols="46" width="240" height="240"></canvas>
+                      <canvas id="roblox-ascii-canvas" class="braille-photo-canvas" data-src="img/anieerx-nox.jpg" data-cols="38" width="266" height="266"></canvas>
                       <img src="img/anieerx-nox.jpg" alt="Anieerx y Nox juntos" class="real-photo-layer" id="roblox-real-img" />
+                      <div class="reveal-curtain-bar is-tv" aria-hidden="true"></div>
                     </div>
                     <div class="roblox-caption">
                       <span>me</span>
@@ -254,17 +273,20 @@
                   </div>
                 </div>
               </div>
-              <button id="roblox-mode-btn" class="micro-mode-btn" type="button">[ ver foto real ]</button>
+              <button id="roblox-mode-btn" class="micro-mode-btn" type="button">[ revelar foto real ]</button>
             </div>
 
-            <!-- Reproductor Lovers Rock con VINILO GIRATORIO 100% EN ASCII -->
-            <div class="mini-player" aria-label="Reproductor ASCII Lovers Rock TV Girl">
+            <!-- Reproductor Lovers Rock con vinilo giratorio + ecualizador en vivo -->
+            <div class="mini-player" aria-label="Reproductor Lovers Rock TV Girl">
               <div class="player-art">
-                <canvas id="vinyl-ascii-canvas" width="110" height="110" role="button" tabindex="0" aria-label="Toca el vinilo ASCII para pausar o reanudar"></canvas>
-                <canvas class="ascii-thumb-canvas player-cats-ascii" data-src="stickers/cats-hug.png" data-cols="24" width="76" height="94" aria-hidden="true"></canvas>
+                <canvas id="vinyl-ascii-canvas" width="110" height="110" role="button" tabindex="0" aria-label="Toca el vinilo para pausar o reanudar"></canvas>
+                <canvas class="braille-thumb-canvas player-cats-ascii" data-src="stickers/cats-hug.png" data-cols="20" width="76" height="94" aria-hidden="true"></canvas>
               </div>
               <div class="player-meta">
-                <strong class="player-track">Lovers Rock</strong>
+                <div class="player-title-row">
+                  <strong class="player-track">Lovers Rock</strong>
+                  <span id="player-eq" class="player-eq" aria-hidden="true">▁▃▆▄▂▅▃</span>
+                </div>
                 <span class="player-artist">TV Girl · Para Daniela</span>
                 <div class="player-bar">
                   <span class="player-progress"></span>
@@ -286,21 +308,24 @@
             <button class="kiss-stamp tactile-stamp-tv" type="button" data-phrase="un beso infinito 💋" aria-label="Sello de beso rosa">
               💋
             </button>
+            <button id="wish-star-btn" class="wish-star-btn" type="button" aria-label="Pedir un deseo al cielo">
+              ✦ estrella fugaz
+            </button>
           </div>
 
-          <!-- Match musical Spotify en ASCII morado/lila (toca para ver original) -->
+          <!-- Match musical Spotify en Braille HD -->
           <div class="spotify-match-card">
             <button class="spotify-match-btn" type="button" data-img="img/spotify-match.jpg" data-caption="Hasta la música sabe que encajamos ♪">
-              <canvas id="spotify-ascii-canvas" class="ascii-photo-canvas" data-src="img/spotify-match.jpg" data-cols="38" width="180" height="304"></canvas>
+              <canvas id="spotify-ascii-canvas" class="braille-photo-canvas" data-src="img/spotify-match.jpg" data-cols="30" width="180" height="304"></canvas>
             </button>
             <div class="spotify-match-copy">
               <span class="spotify-tag">♪ NUESTRO MATCH MUSICAL</span>
               <p id="spotify-note" class="spotify-note"></p>
-              <span class="spotify-hint">[ toca la tarjeta para ampliar original ]</span>
+              <span class="spotify-hint">toca la tarjeta para ampliar original</span>
             </div>
           </div>
 
-          <!-- Mensaje secreto digitalizado carácter por carácter desde ASCII neón -->
+          <!-- Mensaje secreto con revelación VHS neón rosa/azul -->
           <div id="secret-message" class="secret-message"></div>
 
           <div class="tv-footer-note" id="tv-footer-note">
@@ -311,7 +336,7 @@
       </div>
     </section>
 
-    <!-- Lightbox interactivo (permite alternar ASCII ⇄ Foto real en grande) -->
+    <!-- Lightbox interactivo con selector efecto luminoso ⇄ foto original -->
     <div class="photo-lightbox" id="photo-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Vista ampliada">
       <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
       <figure class="lightbox-frame" id="lightbox-frame">
@@ -321,12 +346,12 @@
           <canvas id="lightbox-ascii" hidden></canvas>
         </div>
         <figcaption id="lightbox-caption"></figcaption>
-        <button id="lightbox-toggle-mode" class="micro-mode-btn" type="button">[ ver efecto luminoso ]</button>
+        <button id="lightbox-toggle-mode" class="micro-mode-btn" type="button">[ ver retrato luminoso ]</button>
       </figure>
     </div>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="app.js?v=9" defer></script>
+  <script src="app.js?v=10" defer></script>
 </body>
 </html>

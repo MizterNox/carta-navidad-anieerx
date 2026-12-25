@@ -2,9 +2,9 @@
   --bg-void: #070506;
   --bg-night: #120c0b;
   --panel-dark: rgba(17, 12, 11, 0.9);
-  --panel-border: rgba(235, 204, 117, 0.28);
-  --text-warm: #f0e4ce;
-  --text-muted: #b5a38c;
+  --panel-border: rgba(235, 204, 117, 0.3);
+  --text-warm: #f2e6d0;
+  --text-muted: #b8a58e;
   --burgundy: #b83347;
   --burgundy-deep: #6b1523;
   --pine: #5ba36c;
@@ -52,9 +52,9 @@ body {
     to bottom,
     rgba(0, 0, 0, 0) 0px,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.14) 3px
+    rgba(0, 0, 0, 0.15) 3px
   );
-  opacity: 0.45;
+  opacity: 0.44;
 }
 
 #grain-overlay {
@@ -72,6 +72,33 @@ body {
 }
 
 #sparkle-layer { position: fixed; inset: 0; pointer-events: none; z-index: 84; overflow: hidden; }
+
+/* Side A -> Side B Cassette Transition Overlay */
+.cassette-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 79, 163, 0.25), transparent 50%),
+    radial-gradient(circle at 75% 70%, rgba(77, 125, 255, 0.25), transparent 50%),
+    rgba(8, 4, 14, 0.95);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cassette-box {
+  font-family: var(--font-mono);
+  text-align: center;
+  color: #fff;
+  line-height: 1.75;
+  text-shadow: -1.5px 0 rgba(255, 79, 163, 0.85), 1.5px 0 rgba(77, 125, 255, 0.85);
+}
+
+.cassette-frame { font-size: clamp(0.68rem, 2.5vw, 0.88rem); color: rgba(255, 153, 204, 0.85); }
+.cassette-title { font-size: clamp(0.95rem, 3.6vw, 1.2rem); letter-spacing: 0.16em; font-weight: 600; color: #fff; }
+.cassette-reels { font-size: clamp(0.72rem, 2.7vw, 0.92rem); color: var(--tv-blue-soft); }
+.cassette-sub { font-size: clamp(0.66rem, 2.2vw, 0.8rem); letter-spacing: 0.12em; color: var(--tv-pink-soft); }
 
 /* Music floating control */
 .music-btn {
@@ -96,8 +123,9 @@ body {
 .music-btn.is-side-b { border-color: rgba(255, 79, 163, 0.72); box-shadow: 0 8px 24px rgba(255, 79, 163, 0.28); }
 .music-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
 .now-playing { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
-.np-sub { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(235, 204, 117, 0.78); }
-.music-btn.is-side-b .np-sub { color: var(--tv-pink-soft); }
+.np-sub { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(235, 204, 117, 0.8); display: flex; align-items: center; gap: 6px; }
+.mini-eq { color: var(--gold); letter-spacing: 0.02em; font-size: 0.65rem; }
+.music-btn.is-side-b .np-sub, .music-btn.is-side-b .mini-eq { color: var(--tv-pink-soft); }
 .np-track { font-family: var(--font-serif); font-size: 0.88rem; color: #fff8eb; }
 
 .sound-waves { fill: var(--gold); flex-shrink: 0; }
@@ -124,7 +152,7 @@ body {
 }
 
 /* =========================================================
-   ACTO 1: SOBRE 100% ASCII + TERMINAL SNOWLIGHT
+   ACTO 1: SOBRE LUMINOSO + TERMINAL
    ========================================================= */
 .envelope-scene {
   display: flex;
@@ -140,7 +168,7 @@ body {
   font-family: var(--font-mono);
   font-size: 0.76rem;
   letter-spacing: 0.06em;
-  color: rgba(235, 204, 117, 0.88);
+  color: rgba(235, 204, 117, 0.9);
   text-align: center;
   opacity: 0;
   transform: translateY(6px);
@@ -151,19 +179,13 @@ body {
   position: relative;
   width: 100%;
   border-radius: 12px;
-  border: 1px solid rgba(235, 204, 117, 0.22);
-  background: radial-gradient(circle at 50% 45%, rgba(44, 29, 23, 0.72) 0%, rgba(12, 9, 8, 0.88) 100%);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 0 28px rgba(235, 204, 117, 0.05);
+  border: 1px solid rgba(235, 204, 117, 0.24);
+  background: radial-gradient(circle at 50% 45%, rgba(44, 29, 23, 0.74) 0%, rgba(12, 9, 8, 0.9) 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), inset 0 0 28px rgba(235, 204, 117, 0.06);
   padding: 10px;
 }
 
-#envelope-ascii-canvas {
-  width: 100%;
-  height: auto;
-  display: block;
-  cursor: pointer;
-  outline: none;
-}
+#envelope-ascii-canvas { width: 100%; height: auto; display: block; cursor: pointer; outline: none; }
 
 .code-terminal {
   width: 100%;
@@ -187,62 +209,73 @@ body {
 .code-fn { color: #95d5b2; }
 
 /* =========================================================
-   ACTO 2 & 3: CARTA 100% ASCII NOCTURNA (CERO DEFORMACIÓN)
+   ACTO 2 & 3: CARTA NOCTURNA DE FÓSFORO CÁLIDO + MARCOS UNICODE
    ========================================================= */
 .ascii-letter-panel {
   position: relative;
   width: min(94vw, 680px);
   background:
-    radial-gradient(circle at 12% 8%, rgba(91, 163, 108, 0.1), transparent 36%),
-    radial-gradient(circle at 88% 12%, rgba(184, 51, 71, 0.12), transparent 38%),
+    radial-gradient(circle at 12% 8%, rgba(91, 163, 108, 0.11), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(184, 51, 71, 0.13), transparent 38%),
     radial-gradient(circle at 50% 90%, rgba(235, 204, 117, 0.08), transparent 45%),
-    linear-gradient(170deg, rgba(22, 16, 14, 0.94) 0%, rgba(13, 10, 9, 0.96) 100%);
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 35px, rgba(235, 204, 117, 0.025) 36px),
+    linear-gradient(170deg, rgba(22, 16, 14, 0.94) 0%, rgba(12, 9, 9, 0.97) 100%);
   border: 1px solid var(--panel-border);
   border-radius: 14px;
-  padding: clamp(18px, 3.5vw, 28px) clamp(16px, 4.5vw, 42px) clamp(22px, 4vw, 32px);
+  padding: clamp(18px, 3.5vw, 28px) clamp(16px, 4.5vw, 42px) clamp(24px, 4vw, 34px);
   box-shadow:
     0 30px 80px rgba(0, 0, 0, 0.88),
-    0 0 calc(20px + var(--beat) * 24px) rgba(235, 204, 117, calc(0.06 + var(--beat) * 0.12)),
+    0 0 calc(20px + var(--beat) * 24px) rgba(235, 204, 117, calc(0.07 + var(--beat) * 0.14)),
     inset 0 0 0 1px rgba(255, 240, 210, 0.05);
   overflow: hidden;
   z-index: 20;
 }
+
+.corner-ornament {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: rgba(235, 204, 117, 0.58);
+  text-shadow: 0 0 8px rgba(235, 204, 117, 0.4);
+  pointer-events: none;
+  z-index: 4;
+  user-select: none;
+}
+.corner-ornament.tl { top: 8px; left: 10px; }
+.corner-ornament.tr { top: 8px; right: 10px; }
+.corner-ornament.bl { bottom: 8px; left: 10px; }
+.corner-ornament.br { bottom: 8px; right: 10px; }
+.corner-ornament.tv-orn { color: rgba(255, 153, 204, 0.65); text-shadow: 0 0 8px rgba(255, 79, 163, 0.5); }
 
 .panel-sheen {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(235, 204, 117, 0.12) 0%, rgba(184, 51, 71, 0.04) 32%, transparent 62%);
+  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(235, 204, 117, 0.14) 0%, rgba(184, 51, 71, 0.04) 32%, transparent 62%);
 }
 
 .tv-sheen {
   background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 79, 163, 0.18) 0%, rgba(77, 125, 255, 0.12) 35%, transparent 65%);
 }
 
-/* Marcos botánicos ASCII */
-.ascii-botanical-bar {
+/* Botánica navideña interactiva en vivo */
+.botanical-canvas-wrap {
   position: relative;
   z-index: 3;
-  font-family: var(--font-mono);
-  font-size: clamp(0.45rem, 1.55vw, 0.72rem);
-  line-height: 1.35;
-  text-align: center;
-  overflow: hidden;
-  white-space: pre;
-  user-select: none;
-  margin-bottom: 14px;
-  letter-spacing: 0.02em;
+  width: 100%;
+  margin: 4px auto 10px;
 }
 
-.bottom-botanical { margin-top: 22px; margin-bottom: 0; }
-.ab-pine { color: var(--pine); text-shadow: 0 0 8px rgba(91, 163, 108, 0.45); }
-.ab-red { color: #e05368; text-shadow: 0 0 8px rgba(224, 83, 104, 0.55); }
-.ab-gold { color: var(--gold); text-shadow: 0 0 8px rgba(235, 204, 117, 0.55); }
-.ab-muted { color: rgba(240, 228, 206, 0.45); }
+#botanical-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: pointer;
+}
 
-/* Header + Anieerx♡ en ASCII */
-.ascii-letter-header { position: relative; z-index: 3; text-align: center; margin-bottom: 14px; }
+/* Header + Anieerx♡ magnética */
+.ascii-letter-header { position: relative; z-index: 3; text-align: center; margin-bottom: 12px; }
 
 .header-row {
   display: flex;
@@ -252,19 +285,19 @@ body {
   margin-bottom: 2px;
 }
 
-.ascii-moon-mini {
+.date-tag {
   font-family: var(--font-mono);
-  font-size: 0.52rem;
-  line-height: 1.1;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
   color: rgba(235, 204, 117, 0.72);
-  white-space: pre;
-  text-align: left;
-  text-shadow: 0 0 8px rgba(235, 204, 117, 0.35);
+  padding: 4px 8px;
+  border: 1px dashed rgba(235, 204, 117, 0.35);
+  border-radius: 6px;
 }
 
 .para-tag {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   letter-spacing: 0.28em;
   color: var(--text-muted);
 }
@@ -279,54 +312,55 @@ body {
 }
 
 .ascii-sticker-btn:hover { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(235, 204, 117, 0.55)); }
-.ascii-thumb-canvas { display: block; width: auto; max-width: 72px; height: auto; }
+.braille-thumb-canvas { display: block; width: auto; max-width: 74px; height: auto; }
 
-.anieerx-canvas-wrap {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin: 0 auto;
-}
+.anieerx-canvas-wrap { width: 100%; display: flex; justify-content: center; margin: 0 auto; }
+#anieerx-ascii-canvas { width: min(92%, 380px); height: auto; display: block; }
 
-#anieerx-ascii-canvas {
-  width: min(92%, 380px);
-  height: auto;
-  display: block;
-}
-
-.ascii-divider {
+.unicode-divider {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: rgba(235, 204, 117, 0.6);
+  font-size: 0.74rem;
+  color: rgba(235, 204, 117, 0.58);
   letter-spacing: 0.14em;
   margin-top: 4px;
 }
 
-/* Cuerpo de la carta */
+/* Cuerpo de la carta: Fósforo cálido + VHS Neón */
 .letter-body { position: relative; z-index: 3; padding: 10px 0 6px; min-height: 220px; }
 
 .ascii-letter-text {
-  font-size: clamp(1.1rem, 3.2vw, 1.24rem);
+  font-size: clamp(1.12rem, 3.2vw, 1.26rem);
   line-height: 1.92;
   color: var(--text-warm);
   text-align: left;
   white-space: pre-wrap;
+  text-shadow: 0 0 12px rgba(235, 204, 117, 0.12);
 }
 
-.ascii-glyph-live {
+.phosphor-live {
+  display: inline-block;
   font-family: var(--font-mono);
   font-size: 0.86em;
   color: var(--gold);
-  text-shadow: 0 0 10px rgba(235, 204, 117, 0.8);
+  text-shadow: 0 0 10px rgba(235, 204, 117, 0.9), 0 0 18px rgba(255, 190, 90, 0.45);
+  animation: flakeDrop 0.24s ease-out both;
 }
 
-.ascii-glyph-live.is-tv {
-  color: var(--tv-pink-soft);
-  text-shadow: 0 0 10px rgba(255, 79, 163, 0.9), 0 0 16px rgba(77, 125, 255, 0.7);
+.phosphor-live.is-tv {
+  color: #ffffff;
+  text-shadow:
+    -1.6px 0 rgba(255, 79, 163, 0.95),
+    1.6px 0 rgba(77, 125, 255, 0.95),
+    0 0 12px rgba(255, 153, 204, 0.85);
+}
+
+@keyframes flakeDrop {
+  from { transform: translateY(-4px); opacity: 0.45; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
 .ink-underline {
-  background-image: linear-gradient(transparent 84%, rgba(235, 204, 117, 0.52) 84%, rgba(235, 204, 117, 0.52) 95%, transparent 95%);
+  background-image: linear-gradient(transparent 84%, rgba(235, 204, 117, 0.55) 84%, rgba(235, 204, 117, 0.55) 95%, transparent 95%);
   background-repeat: no-repeat;
   background-size: 0% 100%;
   box-decoration-break: clone;
@@ -341,9 +375,9 @@ body {
   content: "";
   position: absolute;
   inset: -2px 0px;
-  border: 1.6px solid rgba(224, 83, 104, 0.85);
+  border: 1.6px solid rgba(224, 83, 104, 0.88);
   border-radius: 56% 44% 52% 48% / 58% 46% 54% 42%;
-  box-shadow: 0 0 10px rgba(224, 83, 104, 0.35);
+  box-shadow: 0 0 10px rgba(224, 83, 104, 0.4);
   opacity: 0;
   transform: scale(0.84) rotate(-1.6deg);
   transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
@@ -352,13 +386,13 @@ body {
 .ink-circle.is-drawn::before { opacity: 1; transform: scale(1) rotate(-1.6deg); }
 
 /* 3 Notas secretas */
-.hidden-notes { position: relative; z-index: 3; margin-top: 22px; text-align: center; opacity: 0; }
-.ascii-section-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; color: rgba(235, 204, 117, 0.72); margin-bottom: 12px; }
+.hidden-notes { position: relative; z-index: 3; margin-top: 22px; text-align: center; opacity: 0; transform: translateY(10px); }
+.ascii-section-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; color: rgba(235, 204, 117, 0.76); margin-bottom: 12px; }
 .notes-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 .note-seal {
   padding: 7px 14px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid rgba(235, 204, 117, 0.34);
   background: rgba(255, 240, 210, 0.05);
   color: var(--text-warm);
@@ -371,8 +405,9 @@ body {
 .note-seal:hover, .note-seal.is-active {
   transform: translateY(-2px);
   border-color: var(--gold);
-  background: rgba(235, 204, 117, 0.14);
+  background: rgba(235, 204, 117, 0.15);
   color: #fff;
+  box-shadow: 0 0 14px rgba(235, 204, 117, 0.2);
 }
 
 .note-reveal-box {
@@ -380,7 +415,7 @@ body {
   max-width: 500px;
   padding: 14px 16px;
   border-radius: 8px;
-  border: 1px dashed rgba(235, 204, 117, 0.42);
+  border: 1px dashed rgba(235, 204, 117, 0.45);
   background: rgba(255, 244, 224, 0.05);
   font-style: italic;
   font-size: 1.06rem;
@@ -389,10 +424,10 @@ body {
 }
 
 /* Estampillas táctiles */
-.tactile-stamps { position: relative; z-index: 3; display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; opacity: 0; }
+.tactile-stamps { position: relative; z-index: 3; display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; opacity: 0; transform: translateY(10px); }
 .tactile-stamp {
-  padding: 7px 11px;
-  border-radius: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
   border: 1px dashed rgba(235, 204, 117, 0.42);
   background: rgba(255, 240, 210, 0.04);
   color: var(--gold);
@@ -408,7 +443,7 @@ body {
 .floating-phrase {
   position: fixed;
   pointer-events: none;
-  z-index: 90;
+  z-index: 92;
   padding: 5px 12px;
   border-radius: 999px;
   background: rgba(15, 11, 10, 0.94);
@@ -421,20 +456,20 @@ body {
   transform: translate(-50%, -50%);
 }
 
-.floating-phrase.is-tv { background: rgba(18, 10, 28, 0.95); border-color: rgba(255, 79, 163, 0.7); color: var(--tv-pink-soft); }
+.floating-phrase.is-tv {
+  background: rgba(18, 10, 28, 0.95);
+  border-color: rgba(255, 79, 163, 0.72);
+  color: var(--tv-pink-soft);
+  text-shadow: -1px 0 rgba(255, 79, 163, 0.5), 1px 0 rgba(77, 125, 255, 0.5);
+}
 
-/* Pie: Firma Nox en FUEGO ASCII */
+/* Pie: Firma Nox con fuego y brasas vivas */
 .letter-footer { position: relative; z-index: 3; margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .footer-sign-row { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .signature-block { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; opacity: 0; }
 .signature-closing { font-style: italic; font-size: 1.04rem; color: var(--text-muted); margin-bottom: -8px; text-align: right; }
 
-#nox-fire-canvas {
-  width: clamp(190px, 50vw, 270px);
-  height: auto;
-  display: block;
-  cursor: pointer;
-}
+#nox-fire-canvas { width: clamp(190px, 50vw, 270px); height: auto; display: block; cursor: pointer; }
 
 .wish-cta-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; }
 .wish-cta-wrap.is-visible { pointer-events: auto; }
@@ -471,18 +506,12 @@ body {
 .ascii-btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 32px rgba(235, 204, 117, 0.35), 0 8px 24px rgba(184, 51, 71, 0.5); }
 
 /* =========================================================
-   ACTO 4: MODALES (ÁLBUM ASCII + LOVERS ROCK NEÓN ASCII)
+   ACTO 4: MODALES (ÁLBUM BRAILLE HD + LOVERS ROCK NEÓN)
    ========================================================= */
 .secret-modal { position: fixed; inset: 0; z-index: 70; opacity: 0; pointer-events: none; }
 .secret-modal.is-open { pointer-events: auto; }
 
-.secret-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(6, 4, 5, 0.9);
-  backdrop-filter: blur(7px);
-}
-
+.secret-backdrop { position: fixed; inset: 0; background: rgba(6, 4, 5, 0.9); backdrop-filter: blur(7px); }
 .tv-backdrop {
   background: radial-gradient(circle at 25% 20%, rgba(255, 79, 163, 0.18), transparent 45%),
     radial-gradient(circle at 80% 80%, rgba(77, 125, 255, 0.2), transparent 48%),
@@ -518,19 +547,15 @@ body {
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.88), 0 0 30px rgba(235, 204, 117, 0.12);
 }
 
-.modal-tag { display: inline-block; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; color: rgba(235, 204, 117, 0.78); margin-bottom: 6px; }
+.modal-tag { display: inline-block; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; color: rgba(235, 204, 117, 0.8); margin-bottom: 6px; }
 .album-title { font-family: var(--font-script); font-size: clamp(2.2rem, 7vw, 2.9rem); font-weight: 400; color: var(--gold); margin-bottom: 6px; }
 .album-quote { font-style: italic; font-size: 1.02rem; line-height: 1.62; color: var(--text-warm); max-width: 470px; margin: 0 auto 18px; min-height: 52px; }
 
 .secret-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; z-index: 8; }
 .secret-close:hover { background: rgba(255, 79, 163, 0.3); }
 
-/* 4 Fotos en Retratos ASCII a color con reveal a foto original */
-.ascii-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
+/* 4 Fotos Braille HD con cortina luminosa de revelado */
+.ascii-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
 .ascii-photo-tile {
   background: rgba(255, 248, 232, 0.04);
@@ -540,7 +565,6 @@ body {
   cursor: pointer;
   transition: border-color 0.25s ease, transform 0.25s ease;
 }
-
 .ascii-photo-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
 
 .photo-dual-frame {
@@ -552,12 +576,7 @@ body {
   background: #0a0808;
 }
 
-.ascii-photo-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
+.braille-photo-canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
 
 .real-photo-layer {
   position: absolute;
@@ -566,14 +585,26 @@ body {
   height: 100%;
   object-fit: cover;
   object-position: center 20%;
-  opacity: 0;
-  transition: opacity 0.6s ease;
+  clip-path: inset(0 0 100% 0);
   pointer-events: none;
 }
 
-.ascii-photo-tile.show-real .real-photo-layer,
-.roblox-polaroid.show-real .real-photo-layer {
-  opacity: 1;
+.reveal-curtain-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(90deg, transparent 0%, #fff8dc 30%, var(--gold) 50%, #fff8dc 70%, transparent 100%);
+  box-shadow: 0 0 14px var(--gold), 0 0 24px rgba(235, 204, 117, 0.8);
+}
+
+.reveal-curtain-bar.is-tv {
+  background: linear-gradient(90deg, transparent 0%, var(--tv-pink) 30%, #fff 50%, var(--tv-blue-soft) 70%, transparent 100%);
+  box-shadow: 0 0 14px var(--tv-pink), 0 0 24px var(--tv-blue);
 }
 
 .tile-mode-tag {
@@ -582,26 +613,20 @@ body {
   right: 6px;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(8, 6, 6, 0.78);
+  background: rgba(8, 6, 6, 0.8);
   border: 1px solid rgba(235, 204, 117, 0.4);
   font-family: var(--font-mono);
   font-size: 0.58rem;
   color: var(--gold);
   letter-spacing: 0.08em;
+  z-index: 5;
 }
 
-.tile-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 7px;
-  padding: 0 2px;
-}
-
+.tile-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; padding: 0 2px; }
 .tile-caption { font-style: italic; font-size: 0.9rem; color: var(--text-muted); }
 .tile-zoom-btn { border: none; background: rgba(235, 204, 117, 0.12); color: var(--gold); width: 24px; height: 24px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; }
 
-/* TV Girl · Lovers Rock ASCII Neón */
+/* TV Girl · Lovers Rock Neón */
 .tvgirl-card {
   background:
     radial-gradient(circle at 12% 10%, rgba(255, 79, 163, calc(0.16 + var(--beat) * 0.16)), transparent 44%),
@@ -617,7 +642,7 @@ body {
 
 .tv-header { position: relative; z-index: 3; margin-bottom: 16px; padding: 0 20px; }
 .tv-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.14em; color: var(--tv-pink-soft); border: 1px solid rgba(255, 79, 163, 0.45); background: rgba(255, 79, 163, 0.1); }
-.tv-title { font-family: var(--font-script); font-size: clamp(2.5rem, 8vw, 3.3rem); font-weight: 400; margin: 4px 0 4px; background: linear-gradient(95deg, var(--tv-pink-soft) 0%, #fff 48%, var(--tv-blue-soft) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tv-title { font-family: var(--font-script); font-size: clamp(2.5rem, 8vw, 3.3rem); font-weight: 400; margin: 4px 0 4px; background: linear-gradient(95deg, var(--tv-pink-soft) 0%, #fff 48%, var(--tv-blue-soft) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(-1px 0 rgba(255, 79, 163, 0.35)) drop-shadow(1px 0 rgba(77, 125, 255, 0.35)); }
 .tv-quote-top { font-style: italic; font-size: 0.96rem; color: rgba(244, 236, 247, 0.85); min-height: 24px; }
 
 .tv-scrapbook-grid { display: grid; grid-template-columns: 205px 1fr; gap: 18px; align-items: center; margin: 14px 0 14px; position: relative; z-index: 3; }
@@ -647,21 +672,27 @@ body {
   padding: 4px 10px;
   border-radius: 999px;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
+.micro-mode-btn:hover { background: rgba(255, 79, 163, 0.2); transform: translateY(-1px); }
 
 .mini-player { background: linear-gradient(160deg, rgba(77, 125, 255, 0.2) 0%, rgba(255, 79, 163, 0.18) 100%); border: 1.5px solid rgba(148, 181, 255, 0.42); border-radius: 10px; padding: 12px; text-align: left; }
-.player-art { display: flex; align-items: center; justify-content: space-around; gap: 8px; background: rgba(9, 6, 15, 0.8); border: 1px solid rgba(255, 79, 163, 0.35); border-radius: 6px; padding: 8px; margin-bottom: 10px; }
+.player-art { display: flex; align-items: center; justify-content: space-around; gap: 8px; background: rgba(9, 6, 15, 0.82); border: 1px solid rgba(255, 79, 163, 0.35); border-radius: 6px; padding: 8px; margin-bottom: 10px; }
 #vinyl-ascii-canvas { width: 92px; height: 92px; display: block; cursor: pointer; flex-shrink: 0; }
 .player-cats-ascii { width: 66px; height: auto; }
+.player-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .player-track { display: block; font-family: var(--font-mono); font-size: 0.84rem; color: #fff; }
-.player-artist { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: var(--tv-pink-soft); margin-bottom: 8px; }
+.player-eq { font-family: var(--font-mono); font-size: 0.72rem; color: var(--tv-pink-soft); text-shadow: 0 0 8px rgba(255, 79, 163, 0.65); letter-spacing: 0.04em; }
+.player-artist { display: block; font-family: var(--font-mono); font-size: 0.68rem; color: var(--tv-blue-soft); margin-bottom: 8px; }
 .player-bar { width: 100%; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
 .player-progress { display: block; width: 42%; height: 100%; background: linear-gradient(90deg, var(--tv-pink), var(--tv-blue-soft)); }
 .player-times { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.62rem; color: rgba(244, 236, 247, 0.62); margin-top: 4px; }
 
-.tv-stamps-row { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 4px auto 14px; position: relative; z-index: 4; }
-.us-doodle { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 999px; border: 1px dashed rgba(255, 153, 204, 0.45); background: rgba(255, 79, 163, 0.08); font-family: var(--font-mono); font-size: 0.74rem; color: #f4ecf7; cursor: pointer; }
+.tv-stamps-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 9px; margin: 4px auto 14px; position: relative; z-index: 4; }
+.us-doodle { display: inline-flex; align-items: center; gap: 9px; padding: 6px 13px; border-radius: 999px; border: 1px dashed rgba(255, 153, 204, 0.45); background: rgba(255, 79, 163, 0.08); font-family: var(--font-mono); font-size: 0.73rem; color: #f4ecf7; cursor: pointer; }
 .kiss-stamp { width: 34px; height: 34px; border-radius: 50%; border: 1px dashed rgba(255, 153, 204, 0.5); background: rgba(255, 79, 163, 0.12); font-size: 1rem; display: grid; place-items: center; cursor: pointer; }
+.wish-star-btn { padding: 6px 12px; border-radius: 999px; border: 1px dashed rgba(148, 181, 255, 0.55); background: rgba(77, 125, 255, 0.14); color: var(--tv-blue-soft); font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
+.wish-star-btn:hover { transform: translateY(-1px); background: rgba(77, 125, 255, 0.26); color: #fff; }
 .star-pink { color: var(--tv-pink); }
 .star-blue { color: var(--tv-blue-soft); }
 .doodle-arrow em { color: var(--gold); font-style: italic; }
