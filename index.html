@@ -3,43 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Para Anieerx — Carta de Navidad</title>
+  <title>Para Anieerx — Carta ASCII de Navidad</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
+  <!-- Hidden SVG path geometry source for faithful Anieerx♡ and Nox ASCII rendering -->
   <svg class="svg-defs" aria-hidden="true">
-    <defs>
-      <filter id="fire-glow" x="-35%" y="-35%" width="170%" height="170%">
-        <feGaussianBlur stdDeviation="3.8" result="blur" />
-        <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
-      <filter id="rough-ink" x="-5%" y="-5%" width="110%" height="110%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.3" />
-      </filter>
-      <clipPath id="torn-parchment" clipPathUnits="objectBoundingBox">
-        <path d="
-          M 0.012,0.006
-          L 0.08,0.002 L 0.16,0.007 L 0.25,0.002 L 0.35,0.006 L 0.45,0.002 L 0.56,0.006 L 0.66,0.002 L 0.76,0.007 L 0.86,0.002 L 0.94,0.006 L 0.988,0.008
-          L 0.996,0.07 L 0.990,0.16 L 0.997,0.25 L 0.991,0.35 L 0.997,0.45 L 0.990,0.55 L 0.997,0.65 L 0.991,0.75 L 0.996,0.85 L 0.990,0.93 L 0.988,0.992
-          L 0.92,0.997 L 0.83,0.992 L 0.73,0.998 L 0.63,0.993 L 0.53,0.998 L 0.43,0.993 L 0.33,0.998 L 0.23,0.992 L 0.13,0.997 L 0.05,0.993 L 0.012,0.991
-          L 0.004,0.92 L 0.010,0.83 L 0.003,0.73 L 0.009,0.63 L 0.003,0.53 L 0.010,0.43 L 0.004,0.33 L 0.009,0.23 L 0.003,0.13 L 0.010,0.05
-          Z
-        " />
-      </clipPath>
-    </defs>
+    <path id="src-anieerx-1" d="M 46 116 C 68 78, 92 42, 118 22 C 106 52, 92 84, 78 112 M 44 64 C 24 62, 22 40, 42 36 C 62 32, 68 50, 52 60 C 74 62, 100 58, 124 54" />
+    <path id="src-anieerx-2" d="M 118 98 C 124 80, 134 74, 138 96 C 144 76, 154 74, 156 96 C 160 100, 168 94, 174 80 C 172 96, 178 102, 188 94 C 200 84, 204 72, 194 74 C 184 76, 184 98, 200 98 C 214 98, 224 84, 222 74 C 214 72, 210 96, 226 98 C 238 98, 246 84, 250 74 C 254 84, 256 98, 266 96 C 276 94, 286 82, 294 74 C 284 88, 276 102, 274 114 C 272 128, 288 134, 306 124 C 318 118, 326 104, 338 98 C 350 92, 364 102, 356 114 C 368 118, 366 134, 348 134 C 330 134, 314 122, 306 124" />
+    <path id="src-anieerx-3" d="M 272 78 C 286 90, 298 100, 310 108" />
+    <path id="src-anieerx-4" d="M 176 56 A 4 4 0 1 0 176.1 56 Z" />
+
+    <path id="src-nox-1" d="M 52 94 C 36 90, 32 110, 48 114 C 66 118, 70 84, 56 42 L 102 124 C 85 88, 82 44, 110 30 C 122 24, 134 28, 127 42" />
+    <path id="src-nox-2" d="M 148 84 C 126 78, 116 102, 134 112 C 152 120, 164 98, 150 84 C 140 74, 128 88, 138 98 C 150 108, 172 94, 186 68" />
+    <path id="src-nox-3" d="M 186 68 C 202 88, 218 106, 232 122 C 254 88, 286 46, 326 18 C 276 58, 230 96, 184 134 C 138 166, 74 176, 34 160 C 18 152, 18 136, 40 128" />
   </svg>
 
-  <canvas id="ascii-canvas" aria-hidden="true"></canvas>
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
-  <canvas id="fire-canvas" aria-hidden="true"></canvas>
+  <!-- Fullscreen live ASCII Winter Night Sky (snow, moon, pines, shooting stars, ripples) -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="crt-scanlines" aria-hidden="true"></div>
   <div id="grain-overlay" aria-hidden="true"></div>
   <div id="sparkle-layer" aria-hidden="true"></div>
 
@@ -65,69 +51,12 @@
   </button>
 
   <main class="stage" id="stage">
-    <!-- Escena 1: Digitalización continua -> Sobre 3D -->
-    <section class="envelope-scene" id="envelope-scene" aria-label="Sobre navideño">
-      <p class="envelope-hint" id="envelope-hint">Toca el sello de lacre para abrir tu carta</p>
+    <!-- ACTO 1: Sobre 100% ASCII + Terminal snowlight.py -->
+    <section class="envelope-scene" id="envelope-scene" aria-label="Sobre navideño en arte ASCII">
+      <p class="envelope-hint" id="envelope-hint">[ toca el sello borgoña para abrir la carta ]</p>
 
-      <div class="envelope-wrapper" id="envelope-wrapper">
-        <canvas id="digitize-canvas" aria-hidden="true"></canvas>
-
-        <div class="envelope" id="envelope">
-          <div class="envelope-back"></div>
-
-          <div class="letter-preview" id="letter-preview" aria-hidden="true">
-            <div class="letter-preview-inner">
-              <span class="preview-title">Para Anieerx</span>
-              <span class="preview-line"></span>
-              <span class="preview-line short"></span>
-            </div>
-          </div>
-
-          <div class="envelope-front">
-            <div class="envelope-pocket-left"></div>
-            <div class="envelope-pocket-right"></div>
-            <div class="envelope-pocket-bottom"></div>
-
-            <div class="postmark" aria-hidden="true">
-              <svg viewBox="0 0 130 68" class="postmark-svg">
-                <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.72">
-                  <circle cx="34" cy="34" r="28" />
-                  <circle cx="34" cy="34" r="23" stroke-dasharray="2 2" />
-                  <path d="M64 20 Q78 14 92 20 T124 20" />
-                  <path d="M66 30 Q80 24 94 30 T124 30" />
-                  <path d="M66 40 Q80 34 94 40 T124 40" />
-                  <path d="M64 50 Q78 44 92 50 T124 50" />
-                </g>
-                <text x="34" y="29" text-anchor="middle" font-size="8.5" letter-spacing="0.8" fill="currentColor" font-family="Cormorant Garamond, serif" font-weight="600">25 DE</text>
-                <text x="34" y="40" text-anchor="middle" font-size="7.4" letter-spacing="0.6" fill="currentColor" font-family="Cormorant Garamond, serif" font-weight="600">DICIEMBRE</text>
-                <text x="34" y="50" text-anchor="middle" font-size="6.5" fill="currentColor" font-family="Cormorant Garamond, serif">✦ NAVIDAD ✦</text>
-              </svg>
-            </div>
-
-            <div class="envelope-address">
-              <span class="address-to">Para</span>
-              <span class="address-name">Anieerx ♡</span>
-            </div>
-          </div>
-
-          <div class="envelope-flap" id="envelope-flap"></div>
-
-          <button id="wax-seal" class="wax-seal" type="button" aria-label="Romper sello de lacre y abrir la carta" disabled>
-            <span class="seal-half seal-half-left" id="seal-half-left" aria-hidden="true">
-              <span class="seal-disc">
-                <span class="seal-ring"><span class="seal-monogram">A</span></span>
-              </span>
-            </span>
-            <span class="seal-half seal-half-right" id="seal-half-right" aria-hidden="true">
-              <span class="seal-disc">
-                <span class="seal-ring"><span class="seal-monogram">A</span></span>
-              </span>
-            </span>
-            <svg class="seal-crack-svg" viewBox="0 0 80 80" aria-hidden="true">
-              <path id="seal-crack-path" d="M 42 4 L 35 22 L 45 36 L 34 52 L 43 66 L 37 78" fill="none" stroke="#fff3c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#fire-glow)" />
-            </svg>
-          </button>
-        </div>
+      <div class="ascii-envelope-box" id="ascii-envelope-box">
+        <canvas id="envelope-ascii-canvas" width="440" height="300" role="button" tabindex="0" aria-label="Romper sello de lacre ASCII y abrir la carta"></canvas>
       </div>
 
       <div class="code-terminal" id="code-terminal">
@@ -135,255 +64,184 @@
           <span class="dot red"></span>
           <span class="dot amber"></span>
           <span class="dot green"></span>
-          <span class="terminal-title">carta_navidad.js</span>
+          <span class="terminal-title">navidad_anieerx.py</span>
         </div>
         <pre class="terminal-body" id="terminal-body"></pre>
       </div>
     </section>
 
-    <!-- Escena 2: Carta principal compacta y limpia (sin collage adentro para evitar bloques vacíos) -->
-    <div class="letter-shell" id="letter-shell" hidden>
-      <article class="letter-card" id="letter-card" aria-label="Carta navideña para Anieerx">
-        <div class="tilt-sheen" id="letter-sheen" aria-hidden="true"></div>
-        <div class="watercolor watercolor-tl" aria-hidden="true"></div>
-        <div class="watercolor watercolor-tr" aria-hidden="true"></div>
-        <div class="watercolor watercolor-bl" aria-hidden="true"></div>
-        <div class="watercolor watercolor-br" aria-hidden="true"></div>
-        <div class="paper-stipple" aria-hidden="true"></div>
-        <div class="burnt-vignette" aria-hidden="true"></div>
+    <!-- ACTO 2 & 3: Carta 100% ASCII Nocturna + Botánica ASCII + Anieerx♡ ASCII + Fuego ASCII Nox -->
+    <article class="ascii-letter-panel" id="letter-panel" aria-label="Carta navideña ASCII para Anieerx" hidden>
+      <div class="panel-sheen" id="letter-sheen" aria-hidden="true"></div>
 
-        <div class="letter-border">
-          <svg class="botanical botanical-tl" viewBox="0 0 150 150" role="button" tabindex="0" aria-label="Rama de acebo interactiva">
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path class="draw-path" d="M18 118 C36 92, 54 62, 118 22" stroke="#2d4932" stroke-width="2.2" />
-              <path class="draw-path" d="M46 82 C30 74, 24 58, 36 46 C48 54, 58 64, 52 80 Z" stroke="#2d4932" stroke-width="1.8" fill="rgba(45, 73, 50, 0.18)" />
-              <path class="draw-path" d="M72 56 C66 36, 78 20, 96 24 C96 42, 86 54, 72 56 Z" stroke="#2d4932" stroke-width="1.8" fill="rgba(45, 73, 50, 0.18)" />
-              <path class="draw-path" d="M62 74 C82 70, 98 80, 102 96 C82 96, 68 88, 62 74 Z" stroke="#2d4932" stroke-width="1.8" fill="rgba(45, 73, 50, 0.15)" />
-              <circle class="draw-path berry" cx="56" cy="70" r="5" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.88)" />
-              <circle class="draw-path berry" cx="67" cy="64" r="4.5" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.88)" />
-              <circle class="draw-path berry" cx="59" cy="58" r="4" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.8)" />
-              <path class="draw-path gold-star star-twinkle" d="M118 48 L121 56 L129 59 L121 62 L118 70 L115 62 L107 59 L115 56 Z" stroke="#b3871e" stroke-width="1.5" fill="rgba(197, 155, 39, 0.35)" />
-            </g>
-          </svg>
+      <!-- Marco botánico superior ASCII (acebo verde pino, flores borgoña y estrellas doradas) -->
+      <pre class="ascii-botanical-bar top-botanical" id="botanical-top" aria-hidden="true">
+  <span class="ab-pine">~*.,_</span> <span class="ab-gold">✦</span>  <span class="ab-pine">.-""-.</span>   <span class="ab-red">@</span><span class="ab-pine">\</span><span class="ab-red">@</span>     <span class="ab-gold">·  25 · 12 · NAVIDAD  ·</span>     <span class="ab-red">@</span><span class="ab-pine">/</span><span class="ab-red">@</span>   <span class="ab-pine">.-""-.</span>  <span class="ab-gold">✦</span> <span class="ab-pine">_,.~*</span>
+  <span class="ab-pine">`._</span><span class="ab-red">(*)</span><span class="ab-pine">_.'</span>  <span class="ab-gold">·</span>   <span class="ab-pine">`---'</span><span class="ab-gold">  *</span>                               <span class="ab-gold">*  </span><span class="ab-pine">`---'</span>   <span class="ab-gold">·</span>  <span class="ab-pine">'._</span><span class="ab-red">(*)</span><span class="ab-pine">_.'</span></pre>
 
-          <svg class="botanical botanical-tr" viewBox="0 0 150 150" role="button" tabindex="0" aria-label="Flor de Nochebuena interactiva">
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path class="draw-path" d="M92 54 C74 34, 48 28, 30 42 C46 58, 68 62, 92 54 Z" stroke="#2d4932" stroke-width="1.7" fill="rgba(45, 73, 50, 0.16)" />
-              <path class="draw-path" d="M96 58 C114 82, 118 106, 102 126 C88 106, 86 82, 96 58 Z" stroke="#2d4932" stroke-width="1.7" fill="rgba(45, 73, 50, 0.16)" />
-              <path class="draw-path" d="M92 56 C78 36, 82 14, 100 10 C112 28, 108 46, 92 56 Z" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.22)" />
-              <path class="draw-path" d="M92 56 C112 38, 134 40, 140 58 C122 70, 104 68, 92 56 Z" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.22)" />
-              <path class="draw-path" d="M92 56 C108 74, 106 96, 88 104 C76 86, 78 68, 92 56 Z" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.2)" />
-              <path class="draw-path" d="M92 56 C70 68, 52 64, 48 48 C66 38, 82 42, 92 56 Z" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.18)" />
-              <circle class="draw-path star-twinkle" cx="92" cy="56" r="5" stroke="#b3871e" stroke-width="1.7" fill="rgba(197, 155, 39, 0.7)" />
-            </g>
-          </svg>
+      <header class="ascii-letter-header">
+        <div class="header-row">
+          <span class="ascii-moon-mini" aria-hidden="true">   _.._
+ .' .-'`
+/  /   ✦
+|  |
+\  '.___.;
+ '._  _.'</span>
+          <span class="para-tag">PARA</span>
+          <button class="ascii-sticker-btn" type="button" data-img="stickers/cat-black-collar.png" data-caption="gatito curioso ✦" aria-label="Sticker ASCII gatito negro">
+            <canvas class="ascii-thumb-canvas" data-src="stickers/cat-black-collar.png" data-cols="24" width="72" height="78"></canvas>
+          </button>
+        </div>
 
-          <svg class="botanical botanical-bl" viewBox="0 0 150 150" role="button" tabindex="0" aria-label="Flor navideña inferior izquierda">
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path class="draw-path" d="M22 128 C44 106, 70 98, 114 114" stroke="#2d4932" stroke-width="2" />
-              <path class="draw-path" d="M56 106 C50 86, 62 72, 78 78 C78 94, 68 104, 56 106 Z" stroke="#2d4932" stroke-width="1.7" fill="rgba(45, 73, 50, 0.16)" />
-              <path class="draw-path" d="M48 96 C32 82, 24 62, 38 50 C52 62, 56 80, 48 96 Z" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.2)" />
-              <path class="draw-path" d="M48 96 C26 94, 12 104, 16 120 C32 120, 44 110, 48 96 Z" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.2)" />
-              <circle class="draw-path star-twinkle" cx="48" cy="96" r="4.5" stroke="#b3871e" stroke-width="1.6" fill="rgba(197, 155, 39, 0.7)" />
-            </g>
-          </svg>
+        <!-- Caligrafía exacta de "Anieerx ♡" renderizada en glifos ASCII luminosos -->
+        <div class="anieerx-canvas-wrap">
+          <canvas id="anieerx-ascii-canvas" width="440" height="150" aria-label="Anieerx"></canvas>
+        </div>
 
-          <svg class="botanical botanical-br" viewBox="0 0 150 150" role="button" tabindex="0" aria-label="Rama de acebo inferior derecha">
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path class="draw-path" d="M132 34 C114 66, 94 94, 34 126" stroke="#2d4932" stroke-width="2.2" />
-              <path class="draw-path" d="M102 72 C120 78, 128 94, 114 106 C100 98, 94 86, 102 72 Z" stroke="#2d4932" stroke-width="1.8" fill="rgba(45, 73, 50, 0.16)" />
-              <path class="draw-path" d="M78 98 C82 116, 70 132, 52 128 C54 110, 64 100, 78 98 Z" stroke="#2d4932" stroke-width="1.8" fill="rgba(45, 73, 50, 0.16)" />
-              <circle class="draw-path berry" cx="94" cy="84" r="5" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.88)" />
-              <circle class="draw-path berry" cx="84" cy="91" r="4.5" stroke="#7e1d2b" stroke-width="1.8" fill="rgba(126, 29, 43, 0.88)" />
-            </g>
-          </svg>
+        <div class="ascii-divider" aria-hidden="true">────────── ✦ ──────────</div>
+      </header>
 
-          <div class="fold-panel fold-top" id="fold-top">
-            <header class="letter-header">
-              <div class="header-top-decor">
-                <svg class="doodle doodle-moon" viewBox="0 0 60 60" aria-hidden="true">
-                  <path class="doodle-path" d="M38 10 C22 14, 16 32, 26 44 C34 52, 46 50, 50 44 C38 46, 28 38, 28 26 C28 18, 32 13, 38 10 Z" fill="none" stroke="#3b261b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                  <path class="doodle-path star-twinkle" d="M12 18 L14 23 L19 25 L14 27 L12 32 L10 27 L5 25 L10 23 Z" fill="none" stroke="#8b2332" stroke-width="1.3" />
-                </svg>
-                <p class="para-label">Para</p>
-                <button class="sticker sticker-cat-top" type="button" aria-label="Gatito curioso">
-                  <img src="stickers/cat-black-collar.png" width="58" height="63" alt="Sticker gatito negro" />
-                </button>
-              </div>
+      <!-- Cuerpo de la carta: digitalización carácter por carácter desde ASCII -->
+      <section class="letter-body" aria-live="polite">
+        <div id="letter-text" class="ascii-letter-text"></div>
+      </section>
 
-              <svg id="anieerx-title" class="anieerx-svg" viewBox="0 0 430 148" role="heading" aria-level="1" aria-label="Anieerx">
-                <g fill="none" stroke="#7e1d2b" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough-ink)">
-                  <path class="anieerx-path" d="M 46 116 C 68 78, 92 42, 118 22 C 106 52, 92 84, 78 112 M 44 64 C 24 62, 22 40, 42 36 C 62 32, 68 50, 52 60 C 74 62, 100 58, 124 54" stroke-width="3.6" />
-                  <path class="anieerx-path" d="M 118 98 C 124 80, 134 74, 138 96 C 144 76, 154 74, 156 96 C 160 100, 168 94, 174 80 C 172 96, 178 102, 188 94 C 200 84, 204 72, 194 74 C 184 76, 184 98, 200 98 C 214 98, 224 84, 222 74 C 214 72, 210 96, 226 98 C 238 98, 246 84, 250 74 C 254 84, 256 98, 266 96 C 276 94, 286 82, 294 74 C 284 88, 276 102, 274 114 C 272 128, 288 134, 306 124 C 318 118, 326 104, 338 98 C 350 92, 364 102, 356 114 C 368 118, 366 134, 348 134 C 330 134, 314 122, 306 124" stroke-width="3.2" />
-                  <path class="anieerx-path" d="M 272 78 C 286 90, 298 100, 310 108" stroke-width="3.1" />
-                  <circle class="anieerx-path" cx="176" cy="60" r="3.6" stroke-width="2.4" />
-                </g>
-              </svg>
+      <!-- 3 Notas secretas en ASCII -->
+      <section class="hidden-notes" id="hidden-notes" aria-label="Notas secretas">
+        <p class="ascii-section-label">/* tres pequeños secretos para ti */</p>
+        <div class="notes-grid">
+          <button class="note-seal" type="button" data-note="0">[ ✦ Lo que admiro ]</button>
+          <button class="note-seal" type="button" data-note="1">[ ☾ Mi calma ]</button>
+          <button class="note-seal" type="button" data-note="2">[ ♡ Una promesa ]</button>
+        </div>
+        <div class="note-reveal-box" id="note-reveal-box" aria-live="polite" hidden></div>
+      </section>
 
-              <div class="title-divider" aria-hidden="true">
-                <span></span>
-                <svg viewBox="0 0 24 24" width="14" height="14">
-                  <path d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z" fill="#b3871e" />
-                </svg>
-                <span></span>
-              </div>
-            </header>
-            <div class="fold-crease crease-top" id="crease-top" aria-hidden="true"></div>
-          </div>
+      <!-- Estampillas táctiles ASCII + gatito sonrojado ASCII -->
+      <div class="tactile-stamps" id="tactile-stamps" aria-label="Sellos táctiles">
+        <button class="ascii-sticker-btn" type="button" data-img="stickers/cat-blush-white.png" data-caption="gatito sonrojado ♡" aria-label="Sticker ASCII gatito blanco">
+          <canvas class="ascii-thumb-canvas" data-src="stickers/cat-blush-white.png" data-cols="24" width="70" height="68"></canvas>
+        </button>
+        <button class="tactile-stamp" type="button" data-phrase="te pienso siempre ✦">[25·12]</button>
+        <button class="tactile-stamp stamp-heart" type="button" data-phrase="mi lugar seguro ♥">[ ♥ ]</button>
+        <button class="tactile-stamp stamp-moon" type="button" data-phrase="mi luna bonita ☾">[ ☾ ]</button>
+      </div>
 
-          <div class="fold-panel fold-center" id="fold-center">
-            <section class="letter-body" aria-live="polite">
-              <div id="typewriter-output" class="ascii-text-stage"></div>
-            </section>
-          </div>
+      <!-- Pie: Gatito con audífonos ASCII + Firma Nox con FUEGO ASCII REAL -->
+      <footer class="letter-footer">
+        <div class="footer-sign-row">
+          <button class="ascii-sticker-btn" type="button" data-img="stickers/cat-headphones.png" data-caption="escuchando nuestra música ♪" aria-label="Sticker ASCII gatito con audífonos">
+            <canvas class="ascii-thumb-canvas" data-src="stickers/cat-headphones.png" data-cols="22" width="66" height="84"></canvas>
+          </button>
 
-          <div class="fold-panel fold-bottom" id="fold-bottom">
-            <div class="fold-crease crease-bottom" id="crease-bottom" aria-hidden="true"></div>
-
-            <!-- 3 notas secretas -->
-            <section class="hidden-notes" id="hidden-notes" aria-label="Notas secretas">
-              <p class="notes-heading">✦ Tres pequeños secretos para ti ✦</p>
-              <div class="notes-grid">
-                <button class="note-seal" type="button" data-note="0">
-                  <span class="note-icon">✦</span>
-                  <span class="note-title">Lo que admiro</span>
-                </button>
-                <button class="note-seal" type="button" data-note="1">
-                  <span class="note-icon">☾</span>
-                  <span class="note-title">Mi calma</span>
-                </button>
-                <button class="note-seal" type="button" data-note="2">
-                  <span class="note-icon">♡</span>
-                  <span class="note-title">Una promesa</span>
-                </button>
-              </div>
-              <div class="note-reveal-box" id="note-reveal-box" aria-live="polite" hidden></div>
-            </section>
-
-            <!-- Estampillas táctiles + gatito sonrojado -->
-            <div class="tactile-stamps" id="tactile-stamps" aria-label="Sellos interactivos">
-              <button class="sticker sticker-cat-mid" type="button" aria-label="Gatito sonrojado">
-                <img src="stickers/cat-blush-white.png" width="58" height="56" alt="Sticker gatito blanco sonrojado" />
-              </button>
-              <button class="tactile-stamp stamp-postal" type="button" data-phrase="te pienso siempre ✦" aria-label="Sello postal 25 de diciembre">
-                <span>25·12</span>
-              </button>
-              <button class="tactile-stamp stamp-heart" type="button" data-phrase="mi lugar seguro ♥" aria-label="Sello de corazón rosa y azul">
-                <span class="split-heart">♥</span>
-              </button>
-              <button class="tactile-stamp stamp-moon" type="button" data-phrase="mi luna bonita ☾" aria-label="Sello de luna">
-                <span>☾</span>
-              </button>
-            </div>
-
-            <footer class="letter-footer" id="letter-footer">
-              <div class="footer-sign-row">
-                <button class="sticker sticker-cat-music" type="button" aria-label="Gatito escuchando música">
-                  <img src="stickers/cat-headphones.png" width="60" height="77" alt="Sticker gatito con audífonos" />
-                </button>
-                <div class="signature-block" id="signature-block" aria-label="Firma manuscrita de Nox escrita con fuego">
-                  <p class="signature-closing">Con todo mi cariño y mi alma,</p>
-                  <svg id="nox-signature" class="nox-signature" viewBox="0 0 380 185" role="img" aria-label="Firma de Nox">
-                    <g class="sig-ember-layer" fill="none" stroke="#ff7b00" stroke-linecap="round" stroke-linejoin="round" filter="url(#fire-glow)">
-                      <path class="sig-ember" d="M 52 94 C 36 90, 32 110, 48 114 C 66 118, 70 84, 56 42 L 102 124 C 85 88, 82 44, 110 30 C 122 24, 134 28, 127 42" stroke-width="7.4" />
-                      <path class="sig-ember" d="M 148 84 C 126 78, 116 102, 134 112 C 152 120, 164 98, 150 84 C 140 74, 128 88, 138 98 C 150 108, 172 94, 186 68" stroke-width="6.5" />
-                      <path class="sig-ember" d="M 186 68 C 202 88, 218 106, 232 122 C 254 88, 286 46, 326 18 C 276 58, 230 96, 184 134 C 138 166, 74 176, 34 160 C 18 152, 18 136, 40 128" stroke-width="7" />
-                    </g>
-                    <g class="sig-ink-layer" fill="none" stroke="#241008" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough-ink)">
-                      <path class="sig-path" d="M 52 94 C 36 90, 32 110, 48 114 C 66 118, 70 84, 56 42 L 102 124 C 85 88, 82 44, 110 30 C 122 24, 134 28, 127 42" stroke-width="4.4" />
-                      <path class="sig-path" d="M 148 84 C 126 78, 116 102, 134 112 C 152 120, 164 98, 150 84 C 140 74, 128 88, 138 98 C 150 108, 172 94, 186 68" stroke-width="4.1" />
-                      <path class="sig-path" d="M 186 68 C 202 88, 218 106, 232 122 C 254 88, 286 46, 326 18 C 276 58, 230 96, 184 134 C 138 166, 74 176, 34 160 C 18 152, 18 136, 40 128" stroke-width="4.3" />
-                    </g>
-                    <g class="sig-sheen-layer" fill="none" stroke="rgba(184, 115, 51, 0.58)" stroke-linecap="round" stroke-linejoin="round">
-                      <path class="sig-sheen" d="M 52 94 C 36 90, 32 110, 48 114 C 66 118, 70 84, 56 42 L 102 124 C 85 88, 82 44, 110 30 C 122 24, 134 28, 127 42" stroke-width="1.4" />
-                      <path class="sig-sheen" d="M 148 84 C 126 78, 116 102, 134 112 C 152 120, 164 98, 150 84 C 140 74, 128 88, 138 98 C 150 108, 172 94, 186 68" stroke-width="1.3" />
-                      <path class="sig-sheen" d="M 186 68 C 202 88, 218 106, 232 122 C 254 88, 286 46, 326 18 C 276 58, 230 96, 184 134 C 138 166, 74 176, 34 160 C 18 152, 18 136, 40 128" stroke-width="1.4" />
-                    </g>
-                  </svg>
-                </div>
-              </div>
-
-              <!-- Dos regalos secretos: Álbum de fotos escondido + Deseo de Navidad Lovers Rock -->
-              <div class="wish-cta-wrap" id="wish-cta-wrap">
-                <button id="album-btn" class="album-btn" type="button">
-                  <span>📸 Abrir recuerdos escondidos</span>
-                </button>
-                <button id="wish-btn" class="wish-btn" type="button">
-                  <span>Abrir mi deseo de Navidad ✨</span>
-                </button>
-              </div>
-            </footer>
+          <div class="signature-block" id="signature-block">
+            <p class="signature-closing">Con todo mi cariño y mi alma,</p>
+            <canvas id="nox-fire-canvas" width="380" height="190" role="button" tabindex="0" aria-label="Firma Nox escrita con fuego ASCII (toca para reavivar las llamas)"></canvas>
           </div>
         </div>
-      </article>
-    </div>
 
-    <!-- Regalo Escondido #1: Álbum / Collage Secreto de Recuerdos -->
+        <!-- Dos regalos secretos: Álbum ASCII de 4 fotos + Deseo de Navidad Lovers Rock -->
+        <div class="wish-cta-wrap" id="wish-cta-wrap">
+          <button id="album-btn" class="ascii-btn-secondary" type="button">
+            <span>[ 📸 Abrir recuerdos en ASCII ]</span>
+          </button>
+          <button id="wish-btn" class="ascii-btn-primary" type="button">
+            <span>Abrir mi deseo de Navidad ✨</span>
+          </button>
+        </div>
+      </footer>
+
+      <pre class="ascii-botanical-bar bottom-botanical" aria-hidden="true">
+  <span class="ab-pine">.-""-.</span> <span class="ab-red">@</span><span class="ab-pine">/</span><span class="ab-red">@</span>  <span class="ab-gold">✦</span>     <span class="ab-muted">:: código · tinta · fuego ::</span>     <span class="ab-gold">✦</span>  <span class="ab-red">@</span><span class="ab-pine">\</span><span class="ab-red">@</span> <span class="ab-pine">.-""-.</span></pre>
+    </article>
+
+    <!-- ACTO 4A: Regalo Escondido #1 — Álbum de 4 fotos convertidas en Retratos ASCII a color -->
     <section class="secret-modal" id="album-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="album-title">
       <div class="secret-backdrop" id="album-backdrop"></div>
       <div class="secret-scroll-wrap" id="album-scroll-wrap">
-        <div class="album-card" id="album-card">
-          <button id="album-close" class="secret-close album-close-btn" type="button" aria-label="Cerrar álbum de recuerdos">×</button>
-          <span class="album-badge">✦ RECUERDO ESCONDIDO ✦</span>
+        <div class="ascii-modal-card album-card" id="album-card">
+          <button id="album-close" class="secret-close" type="button" aria-label="Cerrar álbum">×</button>
+          <span class="modal-tag">/* RECUERDOS_ASCII.IMG · TOCA CADA FOTO PARA REVELAR */</span>
           <h2 id="album-title" class="album-title">Pequeños instantes contigo</h2>
-          <div id="album-quote" class="album-quote ascii-text-stage"></div>
+          <div id="album-quote" class="album-quote"></div>
 
-          <div class="collage-grid">
-            <button class="collage-polaroid cp-1" type="button" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles ✦">
-              <span class="mini-tape" aria-hidden="true"></span>
-              <span class="collage-img-wrap">
-                <img src="img/recuerdo-1.jpg" width="300" height="320" alt="Pequeña cámara plateada de recuerdo" />
-              </span>
-              <span class="collage-label">nuestros detalles</span>
-            </button>
-            <button class="collage-polaroid cp-2" type="button" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito ♡">
-              <span class="mini-tape" aria-hidden="true"></span>
-              <span class="collage-img-wrap">
-                <img src="img/recuerdo-2.jpg" width="300" height="320" alt="Selfie juntos apoyados" />
-              </span>
-              <span class="collage-label">mi refugio</span>
-            </button>
-            <button class="collage-polaroid cp-3" type="button" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo ☾">
-              <span class="mini-tape" aria-hidden="true"></span>
-              <span class="collage-img-wrap">
-                <img src="img/recuerdo-3.jpg" width="300" height="320" alt="Selfie juntos en el pasto" />
-              </span>
-              <span class="collage-label">tardes contigo</span>
-            </button>
-            <button class="collage-polaroid cp-4" type="button" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti ♥">
-              <span class="mini-tape" aria-hidden="true"></span>
-              <span class="collage-img-wrap">
-                <img src="img/recuerdo-4.jpg" width="300" height="320" alt="Selfie cercana juntos" />
-              </span>
-              <span class="collage-label">siempre cerca</span>
-            </button>
+          <div class="ascii-photo-grid">
+            <div class="ascii-photo-tile" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles ✦">
+              <div class="photo-dual-frame">
+                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-1.jpg" data-cols="54" width="324" height="356"></canvas>
+                <img class="real-photo-layer" src="img/recuerdo-1.jpg" alt="Pequeña cámara plateada de recuerdo" />
+                <span class="tile-mode-tag">ASCII</span>
+              </div>
+              <div class="tile-footer">
+                <span class="tile-caption">nuestros detalles</span>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+              </div>
+            </div>
+
+            <div class="ascii-photo-tile" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito ♡">
+              <div class="photo-dual-frame">
+                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-2.jpg" data-cols="54" width="324" height="356"></canvas>
+                <img class="real-photo-layer" src="img/recuerdo-2.jpg" alt="Selfie juntos apoyados" />
+                <span class="tile-mode-tag">ASCII</span>
+              </div>
+              <div class="tile-footer">
+                <span class="tile-caption">mi refugio</span>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+              </div>
+            </div>
+
+            <div class="ascii-photo-tile" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo ☾">
+              <div class="photo-dual-frame">
+                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-3.jpg" data-cols="54" width="324" height="356"></canvas>
+                <img class="real-photo-layer" src="img/recuerdo-3.jpg" alt="Selfie juntos en el pasto" />
+                <span class="tile-mode-tag">ASCII</span>
+              </div>
+              <div class="tile-footer">
+                <span class="tile-caption">tardes contigo</span>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+              </div>
+            </div>
+
+            <div class="ascii-photo-tile" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti ♥">
+              <div class="photo-dual-frame">
+                <canvas class="ascii-photo-canvas" data-src="img/recuerdo-4.jpg" data-cols="54" width="324" height="356"></canvas>
+                <img class="real-photo-layer" src="img/recuerdo-4.jpg" alt="Selfie cercana juntos" />
+                <span class="tile-mode-tag">ASCII</span>
+              </div>
+              <div class="tile-footer">
+                <span class="tile-caption">siempre cerca</span>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Regalo Secreto #2: TV Girl · Lovers Rock (Único lugar donde aparece Daniela) -->
+    <!-- ACTO 4B: Regalo Secreto #2 — TV Girl · Lovers Rock en ASCII Neón Rosa/Azul (Único lugar donde aparece Daniela) -->
     <section class="secret-modal" id="secret-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="secret-title">
-      <div class="secret-backdrop" id="secret-backdrop"></div>
+      <div class="secret-backdrop tv-backdrop" id="secret-backdrop"></div>
       <div class="secret-scroll-wrap" id="secret-scroll-wrap">
-        <div class="secret-card tvgirl-card" id="secret-card">
-          <div class="tilt-sheen tv-sheen" id="secret-sheen" aria-hidden="true"></div>
+        <div class="ascii-modal-card tvgirl-card" id="secret-card">
+          <div class="panel-sheen tv-sheen" id="secret-sheen" aria-hidden="true"></div>
           <button id="secret-close" class="secret-close" type="button" aria-label="Cerrar tarjeta secreta">×</button>
 
           <div class="tv-header">
-            <span class="tv-badge">25.12 · SECRET SIDE B</span>
+            <span class="tv-badge">25.12 · SIDE_B · ASCII_NEON</span>
             <h2 id="secret-title" class="tv-title">Lovers Rock</h2>
             <p id="tv-quote-top" class="tv-quote-top"></p>
           </div>
 
           <div class="tv-scrapbook-grid">
+            <!-- Polaroid 3D volteable (Roblox en ASCII a color + toggle foto original + reverso secreto) -->
             <div class="polaroid-flip-scene">
-              <div id="roblox-polaroid" class="roblox-polaroid" role="button" tabindex="0" aria-label="Toca la Polaroid para voltearla y leer el reverso" aria-pressed="false">
-                <span class="washi-tape pink-tape" aria-hidden="true"></span>
+              <div id="roblox-polaroid" class="roblox-polaroid" role="button" tabindex="0" aria-label="Toca para voltear la Polaroid y ver la dedicatoria" aria-pressed="false">
+                <span class="pink-tape" aria-hidden="true"></span>
                 <div class="polaroid-inner">
                   <div class="polaroid-face polaroid-front">
                     <div class="roblox-img-box">
-                      <img src="img/anieerx-nox.jpg" width="220" height="220" alt="Anieerx y Nox juntos" class="roblox-img" />
+                      <canvas id="roblox-ascii-canvas" class="ascii-photo-canvas" data-src="img/anieerx-nox.jpg" data-cols="46" width="240" height="240"></canvas>
+                      <img src="img/anieerx-nox.jpg" alt="Anieerx y Nox juntos" class="real-photo-layer" id="roblox-real-img" />
                     </div>
                     <div class="roblox-caption">
                       <span>me</span>
@@ -399,14 +257,14 @@
                   </div>
                 </div>
               </div>
+              <button id="roblox-mode-btn" class="micro-mode-btn" type="button">[ ver foto real ]</button>
             </div>
 
-            <div class="mini-player" aria-label="Reproductor Lovers Rock TV Girl">
+            <!-- Reproductor Lovers Rock con VINILO GIRATORIO 100% EN ASCII -->
+            <div class="mini-player" aria-label="Reproductor ASCII Lovers Rock TV Girl">
               <div class="player-art">
-                <div class="vinyl-disc" id="vinyl-disc" role="button" tabindex="0" aria-label="Pausar o reanudar música">
-                  <div class="vinyl-label"></div>
-                </div>
-                <img src="stickers/cats-hug.png" width="64" height="79" alt="Gatitos TV Girl" class="player-cats" />
+                <canvas id="vinyl-ascii-canvas" width="110" height="110" role="button" tabindex="0" aria-label="Toca el vinilo ASCII para pausar o reanudar"></canvas>
+                <canvas class="ascii-thumb-canvas player-cats-ascii" data-src="stickers/cats-hug.png" data-cols="24" width="76" height="94" aria-hidden="true"></canvas>
               </div>
               <div class="player-meta">
                 <strong class="player-track">Lovers Rock</strong>
@@ -433,43 +291,45 @@
             </button>
           </div>
 
-          <!-- Match musical Spotify recortado limpio -->
+          <!-- Match musical Spotify en ASCII morado/lila (toca para ver original) -->
           <div class="spotify-match-card">
             <button class="spotify-match-btn" type="button" data-img="img/spotify-match.jpg" data-caption="Hasta la música sabe que encajamos ♪">
-              <img src="img/spotify-match.jpg" width="110" height="186" alt="Coincidencia musical Spotify Anieerx y JL" class="spotify-match-img" />
+              <canvas id="spotify-ascii-canvas" class="ascii-photo-canvas" data-src="img/spotify-match.jpg" data-cols="38" width="180" height="304"></canvas>
             </button>
             <div class="spotify-match-copy">
-              <span class="spotify-tag">♪ MATCH MUSICAL</span>
+              <span class="spotify-tag">♪ MATCH_MUSICAL.ASCII</span>
               <p id="spotify-note" class="spotify-note"></p>
+              <span class="spotify-hint">[ toca la tarjeta para ampliar original ]</span>
             </div>
           </div>
 
-          <!-- Mensaje secreto digitalizado letra por letra desde ASCII -->
-          <div id="secret-message" class="secret-message ascii-text-stage"></div>
+          <!-- Mensaje secreto digitalizado carácter por carácter desde ASCII neón -->
+          <div id="secret-message" class="secret-message"></div>
 
           <div class="tv-footer-note" id="tv-footer-note">
             <p class="tv-navy-pink">“You’ll always be the <span>navy blue</span> to my <em>baby pink</em>.”</p>
             <p class="secret-sign">— Siempre tuyo, <span>Nox</span></p>
           </div>
-
-          <img src="stickers/rose-tvgirl.png" width="40" height="40" alt="" class="tv-sticker-rose" aria-hidden="true" />
-          <img src="stickers/moon-pink.png" width="32" height="32" alt="" class="tv-sticker-moon" aria-hidden="true" />
         </div>
       </div>
     </section>
 
-    <!-- Lightbox interactivo -->
-    <div class="photo-lightbox" id="photo-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Vista ampliada de recuerdo">
+    <!-- Lightbox interactivo (permite alternar ASCII ⇄ Foto real en grande) -->
+    <div class="photo-lightbox" id="photo-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Vista ampliada">
       <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
       <figure class="lightbox-frame" id="lightbox-frame">
         <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar foto">×</button>
-        <img id="lightbox-img" src="" alt="Recuerdo ampliado" />
+        <div class="lightbox-media-wrap">
+          <img id="lightbox-img" src="" alt="Recuerdo ampliado" />
+          <canvas id="lightbox-ascii" hidden></canvas>
+        </div>
         <figcaption id="lightbox-caption"></figcaption>
+        <button id="lightbox-toggle-mode" class="micro-mode-btn" type="button">[ cambiar a modo ASCII ]</button>
       </figure>
     </div>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </body>
 </html>
