@@ -29,15 +29,20 @@ const els = {
   snowCanvas: document.getElementById("snow-canvas"),
   fireCanvas: document.getElementById("fire-canvas"),
   fxCanvas: document.getElementById("fx-canvas"),
-  digitizeScene: document.getElementById("digitize-scene"),
   digitizeCanvas: document.getElementById("digitize-canvas"),
+  codeTerminal: document.getElementById("code-terminal"),
   terminalBody: document.getElementById("terminal-body"),
   envelopeScene: document.getElementById("envelope-scene"),
   envelopeHint: document.getElementById("envelope-hint"),
   envelopeWrapper: document.getElementById("envelope-wrapper"),
+  envelope: document.getElementById("envelope"),
   envelopeFlap: document.getElementById("envelope-flap"),
   letterPreview: document.getElementById("letter-preview"),
   waxSeal: document.getElementById("wax-seal"),
+  sealHalfLeft: document.getElementById("seal-half-left"),
+  sealHalfRight: document.getElementById("seal-half-right"),
+  sealCrackPath: document.getElementById("seal-crack-path"),
+  letterShell: document.getElementById("letter-shell"),
   letterCard: document.getElementById("letter-card"),
   cardScanline: document.getElementById("card-scanline"),
   typewriterOutput: document.getElementById("typewriter-output"),
@@ -53,6 +58,7 @@ const els = {
   secretBackdrop: document.getElementById("secret-backdrop"),
   secretClose: document.getElementById("secret-close"),
   secretMessage: document.getElementById("secret-message"),
+  robloxPolaroid: document.getElementById("roblox-polaroid"),
   musicToggle: document.getElementById("music-toggle"),
   audioCarta: document.getElementById("audio-carta"),
   audioDeseo: document.getElementById("audio-deseo"),
@@ -61,6 +67,7 @@ const els = {
 
 const state = {
   opened: false,
+  sealReady: false,
   isPaused: false,
   activeAudio: els.audioCarta,
   wishTriggered: false,
@@ -70,20 +77,81 @@ const state = {
   fireParticles: [],
   fireLoopRunning: false,
   fxParticles: [],
+  trailParticles: [],
   fxLoopRunning: false,
-  noteDecodeTimer: null
+  lastTrailTime: 0,
+  noteDecodeTimer: null,
+  audioCtx: null,
+  analyser: null,
+  freqData: null,
+  audioEnergy: 0
 };
 
 const ASCII_GLYPHS = [".", ":", "+", "*", "0", "1", "✦", "#"];
 
 /* =========================================================
-   1. MOTOR UNIFICADO DE MATERIALIZACIÓN ASCII (CARTA / STICKERS / NOTAS)
+   1. WEB AUDIO API (AUDIO-REACTIVE BEAT ENGINE)
+   ========================================================= */
+function initAudioAnalyser() {
+  if (state.audioCtx) {
+    if (state.audioCtx.state === "suspended") state.audioCtx.resume().catch(() => {});
+    return;
+  }
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  try {
+    const ctx = new AudioCtx();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.82;
+
+    const src1 = ctx.createMediaElementSource(els.audioCarta);
+    const src2 = ctx.createMediaElementSource(els.audioDeseo);
+    src1.connect(analyser);
+    src2.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    state.audioCtx = ctx;
+    state.analyser = analyser;
+    state.freqData = new Uint8Array(analyser.frequencyBinCount);
+  } catch (_) {
+    state.analyser = null;
+  }
+}
+
+function sampleAudioEnergy(timeMs) {
+  let raw = 0;
+  if (state.analyser && state.freqData && !state.isPaused && state.opened) {
+    state.analyser.getByteFrequencyData(state.freqData);
+    let sum = 0;
+    const bins = Math.min(18, state.freqData.length);
+    for (let i = 0; i < bins; i++) sum += state.freqData[i];
+    raw = sum / (bins * 255);
+  }
+  if (raw < 0.01 && !state.isPaused && state.opened) {
+    raw = 0.14 + Math.sin(timeMs * 0.0032) * 0.08 + Math.sin(timeMs * 0.0071) * 0.05;
+  }
+  state.audioEnergy += (raw - state.audioEnergy) * 0.16;
+  document.documentElement.style.setProperty("--beat", state.audioEnergy.toFixed(3));
+  return state.audioEnergy;
+}
+
+/* =========================================================
+   2. MOTOR DE FX: MATERIALIZACIÓN ASCII + ESTELA TÁCTIL MÁGICA
    ========================================================= */
 function resizeFxCanvases() {
   els.fireCanvas.width = window.innerWidth;
   els.fireCanvas.height = window.innerHeight;
   els.fxCanvas.width = window.innerWidth;
   els.fxCanvas.height = window.innerHeight;
+}
+
+function ensureFxLoop() {
+  if (!state.fxLoopRunning) {
+    state.fxLoopRunning = true;
+    runFxLoop();
+  }
 }
 
 function spawnAsciiMaterialize(rect, colorPalette = ["#ebcc75", "#e6d2ad", "#c83b4e"], count = 42) {
@@ -104,18 +172,42 @@ function spawnAsciiMaterialize(rect, colorPalette = ["#ebcc75", "#e6d2ad", "#c83
       size: 10 + Math.random() * 4
     });
   }
-  if (!state.fxLoopRunning) {
-    state.fxLoopRunning = true;
-    runFxLoop();
+  ensureFxLoop();
+}
+
+function spawnMagicTrail(x, y) {
+  const now = performance.now();
+  if (now - state.lastTrailTime < 32) return;
+  state.lastTrailTime = now;
+
+  const isSecret = els.secretModal.classList.contains("is-open");
+  const palette = isSecret
+    ? ["#e84393", "#f58ec0", "#7aa2ff", "#ffffff"]
+    : ["#ebcc75", "#f6d98c", "#fff6d6", "#d89a42"];
+
+  for (let i = 0; i < 2; i++) {
+    state.trailParticles.push({
+      x: x + (Math.random() - 0.5) * 10,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: -0.4 - Math.random() * 0.8,
+      r: 1.3 + Math.random() * 2.2,
+      life: 1,
+      decay: 0.026 + Math.random() * 0.02,
+      color: palette[Math.floor(Math.random() * palette.length)],
+      isStar: Math.random() < 0.35
+    });
   }
+  ensureFxLoop();
 }
 
 function runFxLoop() {
   const ctx = els.fxCanvas.getContext("2d");
   ctx.clearRect(0, 0, els.fxCanvas.width, els.fxCanvas.height);
+
+  // Partículas ASCII de materialización
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-
   for (let i = state.fxParticles.length - 1; i >= 0; i--) {
     const p = state.fxParticles[i];
     p.t += p.speed;
@@ -123,24 +215,46 @@ function runFxLoop() {
       state.fxParticles.splice(i, 1);
       continue;
     }
-
     const ease = 1 - Math.pow(1 - p.t, 3);
     const x = p.sx + (p.tx - p.sx) * ease;
     const y = p.sy + (p.ty - p.sy) * ease;
     const alpha = p.t < 0.7 ? 0.9 : (1 - p.t) / 0.3;
 
-    if (Math.random() < 0.2) {
-      p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
-    }
-
+    if (Math.random() < 0.2) p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
     ctx.font = `${p.size}px "JetBrains Mono", monospace`;
     ctx.fillStyle = p.color;
     ctx.globalAlpha = Math.max(0, alpha);
     ctx.fillText(p.char, x, y);
   }
-  ctx.globalAlpha = 1;
 
-  if (state.fxParticles.length > 0) {
+  // Estela mágica al mover dedo/cursor
+  for (let i = state.trailParticles.length - 1; i >= 0; i--) {
+    const t = state.trailParticles[i];
+    t.x += t.vx;
+    t.y += t.vy;
+    t.life -= t.decay;
+    if (t.life <= 0) {
+      state.trailParticles.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = t.life * 0.85;
+    ctx.fillStyle = t.color;
+    ctx.shadowColor = t.color;
+    ctx.shadowBlur = 8;
+    if (t.isStar) {
+      ctx.font = `${Math.round(8 + t.r * 2)}px "JetBrains Mono", monospace`;
+      ctx.fillText("✦", t.x, t.y);
+    } else {
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, t.r * t.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.globalAlpha = 1;
+  if (state.fxParticles.length > 0 || state.trailParticles.length > 0) {
     requestAnimationFrame(runFxLoop);
   } else {
     state.fxLoopRunning = false;
@@ -148,7 +262,7 @@ function runFxLoop() {
 }
 
 /* =========================================================
-   2. FONDO ASCII / DITHER NOCTURNO + LINTERNA CÁLIDA
+   3. FONDO ASCII NOCTURNO + LINTERNA CÁLIDA + AUDIO REACTIVE
    ========================================================= */
 function startAsciiBackground() {
   const canvas = els.asciiCanvas;
@@ -177,24 +291,27 @@ function startAsciiBackground() {
   resize();
   window.addEventListener("resize", resize);
 
-  const updatePointer = (x, y) => {
+  const handlePointer = (x, y) => {
     state.pointerX = x;
     state.pointerY = y;
+    spawnMagicTrail(x, y);
   };
-  window.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+  window.addEventListener("mousemove", (e) => handlePointer(e.clientX, e.clientY));
   window.addEventListener("touchmove", (e) => {
-    if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+    if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
 
-  function loop() {
+  function loop(now) {
+    const beat = sampleAudioEnergy(now || 0);
     ctx.clearRect(0, 0, w, h);
 
+    const lanternRadius = Math.min(w, h) * (0.4 + beat * 0.14);
     const lantern = ctx.createRadialGradient(
       state.pointerX, state.pointerY, 10,
-      state.pointerX, state.pointerY, Math.min(w, h) * 0.42
+      state.pointerX, state.pointerY, lanternRadius
     );
-    lantern.addColorStop(0, "rgba(235, 190, 115, 0.11)");
-    lantern.addColorStop(0.5, "rgba(170, 95, 45, 0.045)");
+    lantern.addColorStop(0, `rgba(235, 190, 115, ${(0.1 + beat * 0.1).toFixed(3)})`);
+    lantern.addColorStop(0.5, `rgba(170, 95, 45, ${(0.045 + beat * 0.04).toFixed(3)})`);
     lantern.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = lantern;
     ctx.fillRect(0, 0, w, h);
@@ -204,7 +321,7 @@ function startAsciiBackground() {
 
     for (let i = 0; i < drops.length; i++) {
       const d = drops[i];
-      d.phase += 0.02;
+      d.phase += 0.02 + beat * 0.015;
       d.y += d.vy;
       d.x += d.vx + Math.sin(d.phase) * 0.14;
 
@@ -218,10 +335,10 @@ function startAsciiBackground() {
       const dist = Math.hypot(d.x - state.pointerX, d.y - state.pointerY);
       const boost = Math.max(0, 1 - dist / 240);
       const twinkle = 0.65 + Math.sin(d.phase * 1.8) * 0.35;
-      const alpha = Math.min(0.85, (d.baseAlpha + boost * 0.48) * twinkle);
+      const alpha = Math.min(0.92, (d.baseAlpha + boost * 0.45 + beat * 0.25) * twinkle);
 
       ctx.font = `${d.size}px "JetBrains Mono", monospace`;
-      ctx.fillStyle = boost > 0.25
+      ctx.fillStyle = boost > 0.22 || beat > 0.32
         ? `rgba(242, 208, 128, ${alpha})`
         : `rgba(222, 203, 172, ${alpha})`;
       ctx.fillText(d.char, d.x, d.y);
@@ -230,65 +347,55 @@ function startAsciiBackground() {
     requestAnimationFrame(loop);
   }
 
-  loop();
+  requestAnimationFrame(loop);
 }
 
 /* =========================================================
-   3. ESCENA 0: DIGITALIZACIÓN DEL SOBRE
+   4. EMPALME CONTINUO: DIGITALIZACIÓN -> SOBRE + ESTAMPADO DE LACRE
    ========================================================= */
-function runDigitizationIntro() {
-  els.digitizeScene.style.display = "flex";
-  els.digitizeScene.style.opacity = "1";
-  els.envelopeScene.hidden = true;
-
+function runSeamlessDigitization() {
   const canvas = els.digitizeCanvas;
+  const rect = canvas.getBoundingClientRect();
+  const W = (canvas.width = Math.max(320, Math.round(rect.width)));
+  const H = (canvas.height = Math.max(220, Math.round(rect.height)));
   const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
+
+  const pad = 16;
+  const left = pad;
+  const right = W - pad;
+  const top = pad;
+  const bottom = H - pad;
+  const midX = W / 2;
+  const midY = top + (bottom - top) * 0.54;
 
   const targets = [];
-  const left = 65;
-  const right = W - 65;
-  const top = 46;
-  const bottom = H - 44;
-  const midX = W / 2;
-  const midY = (top + bottom) / 2 + 6;
-
   function sampleSegment(x1, y1, x2, y2, steps, color) {
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       targets.push({
-        tx: x1 + (x2 - x1) * t + (Math.random() - 0.5) * 3,
-        ty: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 3,
+        tx: x1 + (x2 - x1) * t + (Math.random() - 0.5) * 2.5,
+        ty: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 2.5,
         color
       });
     }
   }
 
-  sampleSegment(left, top, right, top, 34, "#e6d2ad");
-  sampleSegment(right, top, right, bottom, 24, "#d9be92");
-  sampleSegment(right, bottom, left, bottom, 34, "#c9aa78");
-  sampleSegment(left, bottom, left, top, 24, "#d9be92");
-  sampleSegment(left, top, midX, midY, 22, "#ebcc75");
-  sampleSegment(right, top, midX, midY, 22, "#ebcc75");
-  sampleSegment(left, bottom, midX - 28, midY - 12, 16, "#b89b6e");
-  sampleSegment(right, bottom, midX + 28, midY - 12, 16, "#b89b6e");
-
-  for (let i = 0; i < 28; i++) {
-    const a = (i / 28) * Math.PI * 2;
-    const r = 12 + Math.random() * 14;
-    targets.push({
-      tx: midX + Math.cos(a) * r,
-      ty: midY + Math.sin(a) * r,
-      color: "#c83b4e"
-    });
-  }
+  sampleSegment(left, top, right, top, 36, "#e6d2ad");
+  sampleSegment(right, top, right, bottom, 26, "#d9be92");
+  sampleSegment(right, bottom, left, bottom, 36, "#c9aa78");
+  sampleSegment(left, bottom, left, top, 26, "#d9be92");
+  sampleSegment(left, top, midX, midY, 24, "#ebcc75");
+  sampleSegment(right, top, midX, midY, 24, "#ebcc75");
+  sampleSegment(left, bottom, midX - 24, midY - 10, 18, "#b89b6e");
+  sampleSegment(right, bottom, midX + 24, midY - 10, 18, "#b89b6e");
 
   const particles = targets.map((t) => ({
-    x: Math.random() * W,
-    y: Math.random() * H,
+    sx: Math.random() * W,
+    sy: Math.random() * H,
     tx: t.tx,
     ty: t.ty,
+    vx: (Math.random() - 0.5) * 4,
+    vy: (Math.random() - 0.5) * 4,
     color: t.color,
     char: ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)]
   }));
@@ -297,115 +404,175 @@ function runDigitizationIntro() {
     `<span class="code-comment">// 25.12 · compilando recuerdos...</span>`,
     `<span class="code-key">const</span> para = <span class="code-str">"Anieerx ♡"</span>;`,
     `<span class="code-key">const</span> esencia = <span class="code-str">"tinta + fuego + código"</span>;`,
-    `<span class="code-fn">digitalizarCarta</span>(para, esencia);`
+    `<span class="code-fn">sellarCarta</span>(para, esencia);`
   ];
 
   els.terminalBody.innerHTML = "";
   codeLines.forEach((line, idx) => {
     setTimeout(() => {
       els.terminalBody.innerHTML += (idx > 0 ? "\n" : "") + line;
-    }, idx * 500);
+    }, idx * 480);
   });
 
-  const animState = { t: 0, scanY: top - 20 };
+  const anim = { t: 0, dissolve: 0, scanY: top - 10 };
   let active = true;
 
-  function renderDigitize() {
+  function render() {
     if (!active) return;
     ctx.clearRect(0, 0, W, H);
-    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.font = '11px "JetBrains Mono", monospace';
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      const ease = 1 - Math.pow(1 - animState.t, 3);
-      const cx = p.x + (p.tx - p.x) * ease;
-      const cy = p.y + (p.ty - p.y) * ease;
-      if (Math.random() < 0.08 && animState.t < 0.85) {
+      const ease = 1 - Math.pow(1 - anim.t, 3);
+      let cx = p.sx + (p.tx - p.sx) * ease;
+      let cy = p.sy + (p.ty - p.sy) * ease;
+
+      if (anim.dissolve > 0) {
+        cx += p.vx * anim.dissolve * 18;
+        cy += p.vy * anim.dissolve * 18 - anim.dissolve * 10;
+      }
+
+      if (Math.random() < 0.08 && anim.t < 0.88) {
         p.char = ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
       }
+
       ctx.fillStyle = p.color;
-      ctx.globalAlpha = 0.35 + ease * 0.65;
+      ctx.globalAlpha = Math.max(0, (0.35 + ease * 0.65) * (1 - anim.dissolve));
       ctx.fillText(p.char, cx, cy);
     }
 
-    if (animState.t > 0.25 && animState.t < 0.98) {
-      const grad = ctx.createLinearGradient(left, animState.scanY, right, animState.scanY);
+    if (anim.t > 0.2 && anim.dissolve < 0.25) {
+      const grad = ctx.createLinearGradient(left, anim.scanY, right, anim.scanY);
       grad.addColorStop(0, "rgba(235, 204, 117, 0)");
-      grad.addColorStop(0.5, "rgba(235, 204, 117, 0.58)");
+      grad.addColorStop(0.5, "rgba(235, 204, 117, 0.7)");
       grad.addColorStop(1, "rgba(235, 204, 117, 0)");
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1 - anim.dissolve * 4;
       ctx.fillStyle = grad;
-      ctx.fillRect(left - 10, animState.scanY, right - left + 20, 2);
+      ctx.fillRect(left - 6, anim.scanY, right - left + 12, 2.5);
     }
 
     ctx.globalAlpha = 1;
-    requestAnimationFrame(renderDigitize);
+    requestAnimationFrame(render);
   }
 
-  renderDigitize();
+  render();
+
+  const crackLen = els.sealCrackPath.getTotalLength();
+  els.sealCrackPath.style.strokeDasharray = `${crackLen}`;
+  els.sealCrackPath.style.strokeDashoffset = `${crackLen}`;
 
   const tl = gsap.timeline();
-  tl.to(animState, { t: 1, duration: 2.3, ease: "power2.inOut" })
-    .to(animState, { scanY: bottom + 10, duration: 1.45, ease: "sine.inOut" }, 0.6)
-    .to(els.digitizeScene, {
-      opacity: 0,
-      scale: 0.96,
-      duration: 0.65,
-      ease: "power2.inOut",
-      delay: 0.3,
+  tl.to(anim, { t: 1, duration: 2.2, ease: "power2.inOut" })
+    .to(anim, { scanY: bottom + 8, duration: 1.45, ease: "sine.inOut" }, 0.55)
+    // Solidificación continua directamente detrás de las partículas ASCII
+    .to(els.envelope, { opacity: 1, duration: 0.85, ease: "power2.out" }, "-=0.35")
+    .to(anim, {
+      dissolve: 1,
+      duration: 0.75,
+      ease: "power2.out",
       onComplete: () => {
         active = false;
-        els.digitizeScene.style.display = "none";
-        showEnvelopeReady();
+        els.digitizeCanvas.style.display = "none";
       }
-    });
-}
-
-function showEnvelopeReady() {
-  els.envelopeScene.hidden = false;
-  els.envelopeScene.style.display = "flex";
-  els.envelopeScene.style.opacity = "1";
-  gsap.set(els.envelopeScene, { scale: 1, y: 0 });
-  gsap.set(els.envelopeFlap, { rotateX: 0, zIndex: 6 });
-  gsap.set(els.letterPreview, { y: 0, scale: 1, zIndex: 2 });
-  gsap.set(els.waxSeal, { scale: 1, opacity: 1 });
-  gsap.set(els.envelopeHint, { opacity: 1, y: 0 });
-
-  gsap.fromTo(
-    els.envelopeWrapper,
-    { y: 14, opacity: 0, scale: 0.95 },
-    { y: 0, opacity: 1, scale: 1, duration: 0.85, ease: "power3.out" }
-  );
-
-  gsap.killTweensOf(els.waxSeal);
-  gsap.to(els.waxSeal, {
-    scale: 1.05,
-    duration: 1.45,
-    repeat: -1,
-    yoyo: true,
-    ease: "sine.inOut"
-  });
+    }, "<0.15")
+    // Estampado en caliente del sello de lacre
+    .fromTo(
+      els.waxSeal,
+      { opacity: 0, scale: 2.35, y: -14 },
+      {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.5,
+        ease: "power4.in",
+        onComplete: () => {
+          const r = els.waxSeal.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          spawnFireAt(cx, cy, 10);
+          emitGoldSparkles(cx, cy, 18);
+          gsap.fromTo(els.envelope, { scale: 0.985 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.5)" });
+        }
+      },
+      "-=0.35"
+    )
+    .to(els.codeTerminal, {
+      opacity: 0,
+      y: 16,
+      height: 0,
+      marginTop: 0,
+      duration: 0.55,
+      ease: "power2.inOut",
+      onComplete: () => {
+        els.codeTerminal.style.display = "none";
+      }
+    }, "+=0.1")
+    .to(els.envelopeHint, {
+      opacity: 1,
+      y: 0,
+      duration: 0.65,
+      ease: "power2.out",
+      onComplete: () => {
+        state.sealReady = true;
+        els.waxSeal.disabled = false;
+        gsap.to(els.waxSeal, {
+          scale: 1.05,
+          duration: 1.45,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+      }
+    }, "-=0.25");
 }
 
 /* =========================================================
-   4. MOTOR DE FUEGO PARA LA FIRMA REFINADA "NOX"
+   5. MOTOR DE FUEGO + HUMO ASCENDENTE + BRILLO EN PERGAMINO
    ========================================================= */
 function spawnFireAt(x, y, intensity = 5) {
+  // Resplandor cálido sobre el pergamino
+  state.fireParticles.push({
+    type: "glow",
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    size: 24 + Math.random() * 12,
+    life: 1,
+    decay: 0.08
+  });
+
+  // Volutas suaves de humo cálido ascendente
+  if (Math.random() < 0.65) {
+    state.fireParticles.push({
+      type: "smoke",
+      x: x + (Math.random() - 0.5) * 6,
+      y: y - 4,
+      vx: (Math.random() - 0.5) * 0.55,
+      vy: -(0.7 + Math.random() * 0.9),
+      size: 6 + Math.random() * 6,
+      life: 1,
+      decay: 0.014 + Math.random() * 0.01
+    });
+  }
+
   for (let i = 0; i < intensity; i++) {
     const isEmber = Math.random() < 0.36;
     state.fireParticles.push({
+      type: isEmber ? "ember" : "flame",
       x: x + (Math.random() - 0.5) * 6,
       y: y + (Math.random() - 0.5) * 4,
-      vx: (Math.random() - 0.5) * (isEmber ? 1.9 : 0.95),
-      vy: -(isEmber ? 1.4 + Math.random() * 2.3 : 0.95 + Math.random() * 1.7),
-      size: isEmber ? 1.5 + Math.random() * 2.3 : 3.6 + Math.random() * 5.8,
+      vx: (Math.random() - 0.5) * (isEmber ? 2.0 : 0.95),
+      vy: -(isEmber ? 1.5 + Math.random() * 2.4 : 1.0 + Math.random() * 1.7),
+      size: isEmber ? 1.5 + Math.random() * 2.3 : 3.8 + Math.random() * 5.8,
       life: 1,
-      decay: isEmber ? 0.017 + Math.random() * 0.02 : 0.036 + Math.random() * 0.03,
-      isEmber
+      decay: isEmber ? 0.017 + Math.random() * 0.02 : 0.036 + Math.random() * 0.03
     });
   }
+
   if (!state.fireLoopRunning) {
     state.fireLoopRunning = true;
     runFireLoop();
@@ -416,12 +583,45 @@ function runFireLoop() {
   const ctx = els.fireCanvas.getContext("2d");
   ctx.clearRect(0, 0, els.fireCanvas.width, els.fireCanvas.height);
 
+  // Paso 1: Dibujar humo y resplandor en papel (source-over)
   for (let i = state.fireParticles.length - 1; i >= 0; i--) {
     const p = state.fireParticles[i];
+    if (p.type !== "smoke" && p.type !== "glow") continue;
+    p.x += p.vx + Math.sin(p.life * 8) * 0.25;
+    p.y += p.vy;
+    p.life -= p.decay;
+    if (p.life <= 0) {
+      state.fireParticles.splice(i, 1);
+      continue;
+    }
+
+    if (p.type === "smoke") {
+      const r = p.size * (1.8 - p.life * 0.8);
+      const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r);
+      grad.addColorStop(0, `rgba(65, 48, 38, ${p.life * 0.22})`);
+      grad.addColorStop(1, "rgba(45, 34, 28, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
+      grad.addColorStop(0, `rgba(255, 145, 35, ${p.life * 0.24})`);
+      grad.addColorStop(1, "rgba(255, 90, 10, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Paso 2: Dibujar llamas y brasas incandescentes (lighter)
+  for (let i = state.fireParticles.length - 1; i >= 0; i--) {
+    const p = state.fireParticles[i];
+    if (p.type !== "flame" && p.type !== "ember") continue;
     p.x += p.vx + Math.sin(p.life * 14) * 0.25;
     p.y += p.vy;
     p.life -= p.decay;
-
     if (p.life <= 0) {
       state.fireParticles.splice(i, 1);
       continue;
@@ -429,8 +629,7 @@ function runFireLoop() {
 
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-
-    if (p.isEmber) {
+    if (p.type === "ember") {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, ${Math.floor(130 + p.life * 115)}, 42, ${p.life})`;
@@ -516,9 +715,10 @@ function animateFireSignature(onComplete) {
 }
 
 /* =========================================================
-   5. AUDIO (FADE-IN + CROSSFADE AL REGALO SECRETO)
+   6. AUDIO (FADE-IN + CROSSFADE)
    ========================================================= */
 function startInitialAudio() {
+  initAudioAnalyser();
   els.musicToggle.hidden = false;
   gsap.fromTo(els.musicToggle, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" });
 
@@ -577,6 +777,7 @@ function toggleMusic() {
   if (!state.activeAudio) return;
   if (state.isPaused) {
     state.isPaused = false;
+    if (state.audioCtx && state.audioCtx.state === "suspended") state.audioCtx.resume().catch(() => {});
     state.activeAudio.play().catch(() => {});
     gsap.to(state.activeAudio, { volume: CONFIG.targetVolume, duration: 0.6, ease: "power2.out" });
   } else {
@@ -592,7 +793,7 @@ function toggleMusic() {
 }
 
 /* =========================================================
-   6. PARTÍCULAS DORADAS, CREACIÓN DE STICKERS Y NOTAS ANIMADAS
+   7. SPARKLES, STICKERS, NOTAS Y ANIEERX ♡
    ========================================================= */
 function emitGoldSparkles(x, y, count = 14) {
   for (let i = 0; i < count; i++) {
@@ -635,8 +836,7 @@ function setupSvgDrawPaths(selector) {
 }
 
 function animateStickerCreation() {
-  const stickers = document.querySelectorAll(".sticker");
-  stickers.forEach((st, idx) => {
+  document.querySelectorAll(".sticker").forEach((st, idx) => {
     setTimeout(() => {
       const rect = st.getBoundingClientRect();
       if (rect.width > 0) {
@@ -663,11 +863,9 @@ function decodeAsciiText(targetEl, finalText) {
     let out = "";
     for (let i = 0; i < finalText.length; i++) {
       const ch = finalText[i];
-      if (i < revealCount || ch === " ") {
-        out += ch;
-      } else {
-        out += ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
-      }
+      out += i < revealCount || ch === " "
+        ? ch
+        : ASCII_GLYPHS[Math.floor(Math.random() * ASCII_GLYPHS.length)];
     }
     targetEl.textContent = `“${out}”`;
     if (frame >= totalFrames) {
@@ -681,17 +879,12 @@ function bindInteractiveDecorations() {
   document.querySelectorAll(".botanical, .sticker").forEach((el) => {
     const react = (evt) => {
       gsap.killTweensOf(el, "scale");
-      gsap.fromTo(
-        el,
-        { scale: 1 },
-        { scale: 1.15, duration: 0.22, yoyo: true, repeat: 1, ease: "back.out(2.4)" }
-      );
+      gsap.fromTo(el, { scale: 1 }, { scale: 1.15, duration: 0.22, yoyo: true, repeat: 1, ease: "back.out(2.4)" });
       const rect = el.getBoundingClientRect();
       const x = evt && evt.clientX ? evt.clientX : rect.left + rect.width / 2;
       const y = evt && evt.clientY ? evt.clientY : rect.top + rect.height / 2;
       emitGoldSparkles(x, y, 14);
     };
-
     el.addEventListener("click", react);
     el.addEventListener("mouseenter", react);
   });
@@ -722,11 +915,17 @@ function bindInteractiveDecorations() {
       );
     });
   });
+
+  // Polaroid volteable en 3D en la tarjeta Lovers Rock
+  els.robloxPolaroid.addEventListener("click", (evt) => {
+    const flipped = els.robloxPolaroid.classList.toggle("is-flipped");
+    els.robloxPolaroid.setAttribute("aria-pressed", String(flipped));
+    const rect = els.robloxPolaroid.getBoundingClientRect();
+    spawnAsciiMaterialize(rect, ["#e84393", "#7aa2ff", "#ffffff"], 20);
+    emitGoldSparkles(evt.clientX || rect.left + rect.width / 2, evt.clientY || rect.top + rect.height / 2, 12);
+  });
 }
 
-/* =========================================================
-   7. ANIEERX ♡ ANIMADO + ESCRITURA + ANOTACIONES
-   ========================================================= */
 function animateAnieerxTitle(onComplete) {
   const paths = setupSvgDrawPaths("#anieerx-title .anieerx-path");
   const tl = gsap.timeline({ onComplete });
@@ -766,8 +965,7 @@ function applyHandDrawnHighlights() {
   });
 
   els.typewriterOutput.innerHTML = html;
-  const targets = els.typewriterOutput.querySelectorAll(".ink-underline, .ink-circle");
-  targets.forEach((el, idx) => {
+  els.typewriterOutput.querySelectorAll(".ink-underline, .ink-circle").forEach((el, idx) => {
     setTimeout(() => el.classList.add("is-drawn"), 260 + idx * 400);
   });
 }
@@ -787,9 +985,7 @@ function runTypewriter(text, onComplete) {
       textNode.nodeValue += char;
       index++;
       let delay = CONFIG.typewriterSpeedMs;
-      if (char === "." || char === "," || char === "\n") {
-        delay = char === "\n" ? 200 : 110;
-      }
+      if (char === "." || char === "," || char === "\n") delay = char === "\n" ? 200 : 110;
       setTimeout(step, delay);
     } else {
       cursor.remove();
@@ -815,21 +1011,37 @@ function revealExtrasAndWish() {
 }
 
 /* =========================================================
-   8. APERTURA 3D DEL SOBRE -> DIGITALIZACIÓN DE LA CARTA
+   8. SELLO QUE SE PARTE EN DOS -> APERTURA 3D -> PERGAMINO RASGADO
    ========================================================= */
 function openEnvelopeSequence() {
-  if (state.opened) return;
+  if (state.opened || !state.sealReady) return;
   state.opened = true;
 
   gsap.killTweensOf(els.waxSeal);
   const sealRect = els.waxSeal.getBoundingClientRect();
-  emitGoldSparkles(sealRect.left + sealRect.width / 2, sealRect.top + sealRect.height / 2, 22);
+  const cx = sealRect.left + sealRect.width / 2;
+  const cy = sealRect.top + sealRect.height / 2;
+
   startInitialAudio();
 
   const tl = gsap.timeline();
-  tl.to(els.envelopeHint, { opacity: 0, y: -10, duration: 0.35, ease: "power2.in" })
-    .to(els.waxSeal, { scale: 1.25, opacity: 0, duration: 0.45, ease: "power2.in" }, "<")
-    .to(els.envelopeFlap, { rotateX: 180, duration: 0.9, ease: "power2.inOut" }, "-=0.15")
+
+  tl.to(els.envelopeHint, { opacity: 0, y: -10, duration: 0.3, ease: "power2.in" })
+    // Grieta dorada recorriendo el sello de lacre
+    .to(els.sealCrackPath, {
+      strokeDashoffset: 0,
+      duration: 0.24,
+      ease: "power2.out",
+      onComplete: () => {
+        spawnFireAt(cx, cy, 8);
+        emitGoldSparkles(cx, cy, 22);
+      }
+    }, "<")
+    // División cinematográfica del sello en 2 mitades
+    .to(els.sealHalfLeft, { x: -28, y: 14, rotation: -22, opacity: 0, duration: 0.48, ease: "power2.in" })
+    .to(els.sealHalfRight, { x: 28, y: 14, rotation: 22, opacity: 0, duration: 0.48, ease: "power2.in" }, "<")
+    .to(els.sealCrackPath, { opacity: 0, duration: 0.25 }, "<")
+    .to(els.envelopeFlap, { rotateX: 180, duration: 0.9, ease: "power2.inOut" }, "-=0.2")
     .set(els.envelopeFlap, { zIndex: 1 })
     .to(els.letterPreview, { y: "-58%", duration: 0.85, ease: "power3.out" }, "-=0.2")
     .set(els.letterPreview, { zIndex: 9 })
@@ -842,21 +1054,21 @@ function openEnvelopeSequence() {
       ease: "power2.in",
       onComplete: () => {
         els.envelopeScene.style.display = "none";
-        els.letterCard.hidden = false;
+        els.letterShell.hidden = false;
 
         const botanicalPaths = setupSvgDrawPaths(".botanical .draw-path, .doodle-path");
         setupSvgDrawPaths("#anieerx-title .anieerx-path");
         setupSvgDrawPaths("#nox-signature .sig-path, #nox-signature .sig-ember, #nox-signature .sig-sheen");
 
-        const cardRect = els.letterCard.getBoundingClientRect();
-        spawnAsciiMaterialize(cardRect, ["#ebcc75", "#e6d2ad", "#c83b4e"], 65);
+        const cardRect = els.letterShell.getBoundingClientRect();
+        spawnAsciiMaterialize(cardRect, ["#ebcc75", "#e6d2ad", "#c83b4e"], 68);
 
         const revealTl = gsap.timeline();
         revealTl
           .fromTo(
-            els.letterCard,
-            { opacity: 0, scale: 0.9, y: 24, clipPath: "inset(0% 0% 100% 0%)" },
-            { opacity: 1, scale: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 1.05, ease: "power3.out" }
+            els.letterShell,
+            { opacity: 0, scale: 0.9, y: 24 },
+            { opacity: 1, scale: 1, y: 0, duration: 1.05, ease: "power3.out" }
           )
           .fromTo(
             els.cardScanline,
@@ -919,6 +1131,8 @@ function startSnowAndGoldDust() {
 
   function render() {
     ctx.clearRect(0, 0, width, height);
+    const beatBoost = 1 + state.audioEnergy * 0.45;
+
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       p.drift += 0.015;
@@ -933,10 +1147,10 @@ function startSnowAndGoldDust() {
       if (p.x > width + 10) p.x = -10;
 
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.r * beatBoost, 0, Math.PI * 2);
       if (p.isGold) {
         const twinkle = 0.55 + Math.sin(p.drift * 3) * 0.45;
-        ctx.fillStyle = `rgba(235, 204, 117, ${p.alpha * twinkle})`;
+        ctx.fillStyle = `rgba(235, 204, 117, ${Math.min(1, p.alpha * twinkle * beatBoost)})`;
         ctx.shadowColor = "rgba(197, 155, 39, 0.85)";
         ctx.shadowBlur = 8;
       } else {
@@ -1001,7 +1215,7 @@ function init() {
   window.addEventListener("resize", resizeFxCanvases);
 
   startAsciiBackground();
-  runDigitizationIntro();
+  runSeamlessDigitization();
   bindInteractiveDecorations();
 
   els.waxSeal.addEventListener("click", openEnvelopeSequence);
