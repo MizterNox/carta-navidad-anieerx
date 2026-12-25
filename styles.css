@@ -39,9 +39,24 @@ body {
 }
 
 .svg-defs { position: absolute; width: 0; height: 0; pointer-events: none; overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+.ico { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.inline-ico { margin: 0 3px; vertical-align: -2px; }
 
 #sky-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 75; }
+
+/* Interactive sky hotspots for Moon & 3D Christmas Tree Easter Eggs */
+.sky-hotspot {
+  position: fixed;
+  z-index: 9;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.moon-hotspot { top: 14px; left: 14px; width: 96px; height: 96px; }
+.tree-hotspot { bottom: 10px; right: 12px; width: 100px; height: 150px; border-radius: 16px; }
 
 #crt-scanlines {
   position: fixed;
@@ -71,7 +86,7 @@ body {
   background-position: 0 0, 2px 3px;
 }
 
-#sparkle-layer { position: fixed; inset: 0; pointer-events: none; z-index: 84; overflow: hidden; }
+#sparkle-layer { position: fixed; inset: 0; pointer-events: none; z-index: 96; overflow: hidden; }
 
 /* Side A -> Side B Cassette Transition Overlay */
 .cassette-transition {
@@ -100,12 +115,18 @@ body {
 .cassette-reels { font-size: clamp(0.72rem, 2.7vw, 0.92rem); color: var(--tv-blue-soft); }
 .cassette-sub { font-size: clamp(0.66rem, 2.2vw, 0.8rem); letter-spacing: 0.12em; color: var(--tv-pink-soft); }
 
-/* Music floating control */
-.music-btn {
+/* Floating Music Control Dock + Mixtape Track Switcher */
+.music-dock {
   position: fixed;
   top: 14px;
   right: 14px;
   z-index: 86;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.music-btn {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -120,16 +141,33 @@ body {
   transition: transform 0.25s ease, border-color 0.35s ease;
 }
 
-.music-btn.is-side-b { border-color: rgba(255, 79, 163, 0.72); box-shadow: 0 8px 24px rgba(255, 79, 163, 0.28); }
+.track-next-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(235, 204, 117, 0.38);
+  background: rgba(12, 9, 8, 0.88);
+  backdrop-filter: blur(8px);
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.track-next-btn:hover { transform: scale(1.08); border-color: var(--gold); color: #fff; }
+.music-dock.is-side-b .music-btn,
+.music-dock.is-side-b .track-next-btn { border-color: rgba(255, 79, 163, 0.72); color: var(--tv-pink-soft); }
+
 .music-btn:hover { transform: translateY(-1px); border-color: var(--gold); }
 .now-playing { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
 .np-sub { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(235, 204, 117, 0.8); display: flex; align-items: center; gap: 6px; }
 .mini-eq { color: var(--gold); letter-spacing: 0.02em; font-size: 0.65rem; }
-.music-btn.is-side-b .np-sub, .music-btn.is-side-b .mini-eq { color: var(--tv-pink-soft); }
+.music-dock.is-side-b .np-sub, .music-dock.is-side-b .mini-eq { color: var(--tv-pink-soft); }
 .np-track { font-family: var(--font-serif); font-size: 0.88rem; color: #fff8eb; }
 
 .sound-waves { fill: var(--gold); flex-shrink: 0; }
-.music-btn.is-side-b .sound-waves { fill: var(--tv-pink-soft); }
+.music-dock.is-side-b .sound-waves { fill: var(--tv-pink-soft); }
 .wave-bar { transform-origin: center bottom; }
 .music-btn.is-playing .bar-1 { animation: soundWave 0.95s ease-in-out infinite alternate; }
 .music-btn.is-playing .bar-2 { animation: soundWave 0.75s ease-in-out 0.15s infinite alternate; }
@@ -209,7 +247,7 @@ body {
 .code-fn { color: #95d5b2; }
 
 /* =========================================================
-   ACTO 2 & 3: CARTA NOCTURNA DE FÓSFORO CÁLIDO + MARCOS UNICODE
+   ACTO 2 & 3: CARTA NOCTURNA + STICKERS NÍTIDOS + PISTAS 25/11/26
    ========================================================= */
 .ascii-letter-panel {
   position: relative;
@@ -254,27 +292,13 @@ body {
   z-index: 1;
   background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(235, 204, 117, 0.14) 0%, rgba(184, 51, 71, 0.04) 32%, transparent 62%);
 }
-
 .tv-sheen {
   background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 79, 163, 0.18) 0%, rgba(77, 125, 255, 0.12) 35%, transparent 65%);
 }
 
-/* Botánica navideña interactiva en vivo */
-.botanical-canvas-wrap {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  margin: 4px auto 10px;
-}
+.botanical-canvas-wrap { position: relative; z-index: 3; width: 100%; margin: 4px auto 10px; }
+#botanical-canvas { width: 100%; height: auto; display: block; cursor: pointer; }
 
-#botanical-canvas {
-  width: 100%;
-  height: auto;
-  display: block;
-  cursor: pointer;
-}
-
-/* Header + Anieerx♡ magnética */
 .ascii-letter-header { position: relative; z-index: 3; text-align: center; margin-bottom: 12px; }
 
 .header-row {
@@ -287,22 +311,20 @@ body {
 
 .date-tag {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  color: rgba(235, 204, 117, 0.72);
-  padding: 4px 8px;
-  border: 1px dashed rgba(235, 204, 117, 0.35);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: rgba(235, 204, 117, 0.8);
+  padding: 5px 9px;
+  border: 1px dashed rgba(235, 204, 117, 0.38);
   border-radius: 6px;
+  background: rgba(235, 204, 117, 0.05);
+  cursor: pointer;
 }
 
-.para-tag {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.28em;
-  color: var(--text-muted);
-}
+.para-tag { font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.28em; color: var(--text-muted); }
 
-.ascii-sticker-btn {
+/* Crisp PNG Stickers (clear like before!) */
+.crisp-sticker-btn {
   border: none;
   background: transparent;
   padding: 0;
@@ -310,22 +332,43 @@ body {
   flex-shrink: 0;
   transition: transform 0.25s ease, filter 0.25s ease;
 }
-
-.ascii-sticker-btn:hover { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(235, 204, 117, 0.55)); }
-.braille-thumb-canvas { display: block; width: auto; max-width: 74px; height: auto; }
+.crisp-sticker-btn:hover { transform: scale(1.1) rotate(-3deg); }
+.crisp-sticker-img {
+  display: block;
+  width: clamp(50px, 12vw, 64px);
+  height: auto;
+  filter: drop-shadow(0 0 8px rgba(235, 204, 117, 0.38)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+.tall-sticker { width: clamp(46px, 11vw, 58px); }
 
 .anieerx-canvas-wrap { width: 100%; display: flex; justify-content: center; margin: 0 auto; }
 #anieerx-ascii-canvas { width: min(92%, 380px); height: auto; display: block; }
 
-.unicode-divider {
+.unicode-divider { font-family: var(--font-mono); font-size: 0.74rem; color: rgba(235, 204, 117, 0.58); letter-spacing: 0.14em; margin-top: 4px; }
+
+/* Pistas brillantes del PIN 25 / 11 / 26 */
+.pin-clue {
+  display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: rgba(235, 204, 117, 0.58);
-  letter-spacing: 0.14em;
-  margin-top: 4px;
+  font-weight: 600;
+  color: #ffe394;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 4px;
+  background: rgba(235, 204, 117, 0.14);
+  border-bottom: 1.5px solid rgba(235, 204, 117, 0.85);
+  box-shadow: 0 0 10px rgba(235, 204, 117, 0.35);
+  text-shadow: 0 0 8px rgba(255, 224, 130, 0.8);
+  cursor: pointer;
+  animation: cluePulse 2.8s ease-in-out infinite;
 }
 
-/* Cuerpo de la carta: Fósforo cálido + VHS Neón */
+@keyframes cluePulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(235, 204, 117, 0.25); }
+  50% { box-shadow: 0 0 16px rgba(235, 204, 117, 0.65); }
+}
+
+/* Cuerpo de la carta */
 .letter-body { position: relative; z-index: 3; padding: 10px 0 6px; min-height: 220px; }
 
 .ascii-letter-text {
@@ -348,10 +391,7 @@ body {
 
 .phosphor-live.is-tv {
   color: #ffffff;
-  text-shadow:
-    -1.6px 0 rgba(255, 79, 163, 0.95),
-    1.6px 0 rgba(77, 125, 255, 0.95),
-    0 0 12px rgba(255, 153, 204, 0.85);
+  text-shadow: -1.6px 0 rgba(255, 79, 163, 0.95), 1.6px 0 rgba(77, 125, 255, 0.95), 0 0 12px rgba(255, 153, 204, 0.85);
 }
 
 @keyframes flakeDrop {
@@ -387,10 +427,13 @@ body {
 
 /* 3 Notas secretas */
 .hidden-notes { position: relative; z-index: 3; margin-top: 22px; text-align: center; opacity: 0; transform: translateY(10px); }
-.ascii-section-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; color: rgba(235, 204, 117, 0.76); margin-bottom: 12px; }
+.ascii-section-label { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; color: rgba(235, 204, 117, 0.78); margin-bottom: 12px; display: inline-flex; align-items: center; gap: 6px; }
 .notes-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 .note-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 7px 14px;
   border-radius: 8px;
   border: 1px solid rgba(235, 204, 117, 0.34);
@@ -401,7 +444,6 @@ body {
   cursor: pointer;
   transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
 }
-
 .note-seal:hover, .note-seal.is-active {
   transform: translateY(-2px);
   border-color: var(--gold);
@@ -443,7 +485,7 @@ body {
 .floating-phrase {
   position: fixed;
   pointer-events: none;
-  z-index: 92;
+  z-index: 97;
   padding: 5px 12px;
   border-radius: 999px;
   background: rgba(15, 11, 10, 0.94);
@@ -455,7 +497,6 @@ body {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
   transform: translate(-50%, -50%);
 }
-
 .floating-phrase.is-tv {
   background: rgba(18, 10, 28, 0.95);
   border-color: rgba(255, 79, 163, 0.72);
@@ -463,7 +504,14 @@ body {
   text-shadow: -1px 0 rgba(255, 79, 163, 0.5), 1px 0 rgba(77, 125, 255, 0.5);
 }
 
-/* Pie: Firma Nox con fuego y brasas vivas */
+.floating-svg-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 96;
+  transform: translate(-50%, -50%);
+}
+
+/* Pie: Firma Nox + Bandeja 2x2 de Regalos */
 .letter-footer { position: relative; z-index: 3; margin-top: 22px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .footer-sign-row { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .signature-block { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; opacity: 0; }
@@ -471,51 +519,66 @@ body {
 
 #nox-fire-canvas { width: clamp(190px, 50vw, 270px); height: auto; display: block; cursor: pointer; }
 
-.wish-cta-wrap { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; }
-.wish-cta-wrap.is-visible { pointer-events: auto; }
+.gifts-tray {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+.gifts-tray.is-visible { pointer-events: auto; }
 
-.ascii-btn-secondary {
-  padding: 11px 20px;
-  border-radius: 8px;
-  border: 1px solid rgba(235, 204, 117, 0.45);
+.gift-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.gift-btn:hover { transform: translateY(-2px); }
+
+.gift-secondary {
+  border: 1px solid rgba(235, 204, 117, 0.42);
   background: rgba(235, 204, 117, 0.08);
   color: var(--gold);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
+.gift-secondary:hover { background: rgba(235, 204, 117, 0.16); box-shadow: 0 0 18px rgba(235, 204, 117, 0.24); }
+.lock-mini { opacity: 0.85; margin-left: 2px; }
+.lock-mini.is-unlocked { display: none; }
 
-.ascii-btn-secondary:hover { transform: translateY(-2px); background: rgba(235, 204, 117, 0.16); box-shadow: 0 0 18px rgba(235, 204, 117, 0.25); }
+.gift-tv {
+  border: 1px solid rgba(255, 79, 163, 0.52);
+  background: linear-gradient(135deg, rgba(255, 79, 163, 0.14) 0%, rgba(77, 125, 255, 0.16) 100%);
+  color: var(--tv-pink-soft);
+}
+.gift-tv:hover { box-shadow: 0 0 20px rgba(255, 79, 163, 0.3); color: #fff; }
 
-.ascii-btn-primary {
-  padding: 12px 26px;
-  border-radius: 8px;
+.gift-primary {
   border: 1.5px solid var(--gold);
   background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-deep) 100%);
   color: #fff8ec;
-  font-family: var(--font-serif);
-  font-size: 1.12rem;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  box-shadow: 0 10px 28px rgba(184, 51, 71, 0.42);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: 0 10px 26px rgba(184, 51, 71, 0.4);
 }
-
-.ascii-btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 12px 32px rgba(235, 204, 117, 0.35), 0 8px 24px rgba(184, 51, 71, 0.5); }
+.gift-primary:hover { box-shadow: 0 12px 30px rgba(235, 204, 117, 0.32), 0 8px 24px rgba(184, 51, 71, 0.5); }
 
 /* =========================================================
-   ACTO 4: MODALES (ÁLBUM BRAILLE HD + LOVERS ROCK NEÓN)
+   MODALES BASE
    ========================================================= */
 .secret-modal { position: fixed; inset: 0; z-index: 70; opacity: 0; pointer-events: none; }
 .secret-modal.is-open { pointer-events: auto; }
-
 .secret-backdrop { position: fixed; inset: 0; background: rgba(6, 4, 5, 0.9); backdrop-filter: blur(7px); }
 .tv-backdrop {
   background: radial-gradient(circle at 25% 20%, rgba(255, 79, 163, 0.18), transparent 45%),
     radial-gradient(circle at 80% 80%, rgba(77, 125, 255, 0.2), transparent 48%),
-    rgba(7, 4, 12, 0.92);
+    rgba(7, 4, 12, 0.93);
 }
 
 .secret-scroll-wrap {
@@ -541,92 +604,266 @@ body {
   overflow: hidden;
 }
 
-.album-card {
+.album-card, .pin-card, .crt-tv-card {
   background: linear-gradient(170deg, #17110f 0%, #0e0a09 100%);
   border: 1px solid rgba(235, 204, 117, 0.42);
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.88), 0 0 30px rgba(235, 204, 117, 0.12);
 }
 
 .modal-tag { display: inline-block; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; color: rgba(235, 204, 117, 0.8); margin-bottom: 6px; }
-.album-title { font-family: var(--font-script); font-size: clamp(2.2rem, 7vw, 2.9rem); font-weight: 400; color: var(--gold); margin-bottom: 6px; }
+.album-title { font-family: var(--font-script); font-size: clamp(2.1rem, 7vw, 2.85rem); font-weight: 400; color: var(--gold); margin-bottom: 6px; }
 .album-quote { font-style: italic; font-size: 1.02rem; line-height: 1.62; color: var(--text-warm); max-width: 470px; margin: 0 auto 18px; min-height: 52px; }
 
-.secret-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; z-index: 8; }
+.secret-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 8; }
 .secret-close:hover { background: rgba(255, 79, 163, 0.3); }
 
-/* 4 Fotos Braille HD con cortina luminosa de revelado */
-.ascii-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+/* =========================================================
+   MODAL PIN 25/11/26
+   ========================================================= */
+.pin-card { max-width: 390px; }
+.pin-lock-wrap { display: flex; justify-content: center; margin-bottom: 6px; color: var(--gold); }
+.pin-lock-svg .lock-shackle { transform-origin: 21px 28px; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.pin-lock-svg.is-unlocked { color: #95e8a6; filter: drop-shadow(0 0 14px rgba(149, 232, 166, 0.6)); }
+.pin-lock-svg.is-unlocked .lock-shackle { transform: translateY(-6px) rotate(-26deg); }
+.pin-heading { margin-bottom: 4px; }
+.pin-hint { font-size: 0.98rem; font-style: italic; color: var(--text-muted); margin-bottom: 16px; min-height: 40px; }
+.pin-hint.is-error { color: #ff7b8e; }
 
-.ascii-photo-tile {
-  background: rgba(255, 248, 232, 0.04);
-  border: 1px solid rgba(235, 204, 117, 0.25);
-  border-radius: 8px;
-  padding: 7px 7px 9px;
-  cursor: pointer;
-  transition: border-color 0.25s ease, transform 0.25s ease;
-}
-.ascii-photo-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
-
-.photo-dual-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 10 / 11;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #0a0808;
-}
-
-.braille-photo-canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
-
-.real-photo-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  clip-path: inset(0 0 100% 0);
-  pointer-events: none;
-}
-
-.reveal-curtain-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 4px;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 4;
-  background: linear-gradient(90deg, transparent 0%, #fff8dc 30%, var(--gold) 50%, #fff8dc 70%, transparent 100%);
-  box-shadow: 0 0 14px var(--gold), 0 0 24px rgba(235, 204, 117, 0.8);
-}
-
-.reveal-curtain-bar.is-tv {
-  background: linear-gradient(90deg, transparent 0%, var(--tv-pink) 30%, #fff 50%, var(--tv-blue-soft) 70%, transparent 100%);
-  box-shadow: 0 0 14px var(--tv-pink), 0 0 24px var(--tv-blue);
-}
-
-.tile-mode-tag {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(8, 6, 6, 0.8);
-  border: 1px solid rgba(235, 204, 117, 0.4);
+.pin-display {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(235, 204, 117, 0.38);
+  background: rgba(8, 6, 6, 0.85);
+  margin-bottom: 18px;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
-  color: var(--gold);
-  letter-spacing: 0.08em;
-  z-index: 5;
+  font-size: 1.25rem;
 }
+.pin-slot { width: 20px; text-align: center; color: rgba(235, 204, 117, 0.45); transition: color 0.2s ease, text-shadow 0.2s ease; }
+.pin-slot.is-filled { color: #fff4cf; text-shadow: 0 0 10px rgba(235, 204, 117, 0.85); }
+.pin-sep { color: rgba(235, 204, 117, 0.55); font-size: 1rem; margin: 0 2px; }
 
+.pin-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; max-width: 240px; margin: 0 auto; }
+.pin-key {
+  height: 48px;
+  border-radius: 10px;
+  border: 1px solid rgba(235, 204, 117, 0.28);
+  background: rgba(255, 244, 224, 0.05);
+  color: var(--text-warm);
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.pin-key:hover { background: rgba(235, 204, 117, 0.16); border-color: var(--gold); }
+.pin-key:active { transform: scale(0.93); }
+.key-action { color: var(--gold); font-size: 0.9rem; }
+
+/* =========================================================
+   ÁLBUM DE 4 FOTOS BRAILLE HD + CORTINA
+   ========================================================= */
+.ascii-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ascii-photo-tile { background: rgba(255, 248, 232, 0.04); border: 1px solid rgba(235, 204, 117, 0.25); border-radius: 8px; padding: 7px 7px 9px; cursor: pointer; transition: border-color 0.25s ease, transform 0.25s ease; }
+.ascii-photo-tile:hover { border-color: var(--gold); transform: translateY(-2px); }
+.photo-dual-frame { position: relative; width: 100%; aspect-ratio: 10 / 11; border-radius: 4px; overflow: hidden; background: #0a0808; }
+.braille-photo-canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.real-photo-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; clip-path: inset(0 0 100% 0); pointer-events: none; }
+.reveal-curtain-bar { position: absolute; left: 0; right: 0; top: 0; height: 4px; opacity: 0; pointer-events: none; z-index: 4; background: linear-gradient(90deg, transparent 0%, #fff8dc 30%, var(--gold) 50%, #fff8dc 70%, transparent 100%); box-shadow: 0 0 14px var(--gold), 0 0 24px rgba(235, 204, 117, 0.8); }
+.reveal-curtain-bar.is-tv { background: linear-gradient(90deg, transparent 0%, var(--tv-pink) 30%, #fff 50%, var(--tv-blue-soft) 70%, transparent 100%); box-shadow: 0 0 14px var(--tv-pink), 0 0 24px var(--tv-blue); }
+.tile-mode-tag { position: absolute; top: 6px; right: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(8, 6, 6, 0.8); border: 1px solid rgba(235, 204, 117, 0.4); font-family: var(--font-mono); font-size: 0.58rem; color: var(--gold); letter-spacing: 0.08em; z-index: 5; }
 .tile-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; padding: 0 2px; }
 .tile-caption { font-style: italic; font-size: 0.9rem; color: var(--text-muted); }
-.tile-zoom-btn { border: none; background: rgba(235, 204, 117, 0.12); color: var(--gold); width: 24px; height: 24px; border-radius: 4px; font-size: 0.85rem; cursor: pointer; }
+.tile-zoom-btn { border: none; background: rgba(235, 204, 117, 0.12); color: var(--gold); width: 26px; height: 26px; border-radius: 5px; display: grid; place-items: center; cursor: pointer; }
 
-/* TV Girl · Lovers Rock Neón */
+/* =========================================================
+   MINI TELEVISOR RETRO CRT (2 VIDEOS SECRETOS)
+   ========================================================= */
+.crt-tv-card { max-width: 510px; }
+.crt-bezel {
+  background: linear-gradient(145deg, #251d1a 0%, #140f0e 100%);
+  border: 2px solid rgba(235, 204, 117, 0.35);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85), 0 14px 36px rgba(0, 0, 0, 0.7);
+  margin: 10px 0 12px;
+}
+.crt-screen-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #050406;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.secret-video, .tv-ascii-canvas { width: 100%; height: 100%; object-fit: contain; display: block; background: #050406; }
+.tv-static-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; z-index: 4; }
+.tv-osd { position: absolute; top: 10px; left: 12px; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; color: #7dff9b; text-shadow: 0 0 8px rgba(125, 255, 155, 0.75); pointer-events: none; z-index: 5; background: rgba(0, 0, 0, 0.48); padding: 2px 7px; border-radius: 4px; }
+.tv-video-caption { font-style: italic; font-size: 1rem; color: var(--text-muted); margin-bottom: 14px; }
+.tv-controls-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tv-ch-btn, .tv-mode-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(235, 204, 117, 0.35);
+  background: rgba(255, 244, 224, 0.05);
+  color: var(--text-warm);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.tv-ch-btn.is-active, .tv-mode-btn.is-active { background: rgba(235, 204, 117, 0.2); border-color: var(--gold); color: #fff; }
+
+/* =========================================================
+   CARTA SECRETA 100% ASCII — LOVERS ROCK SINCRONIZADA
+   ========================================================= */
+.lyrics-ascii-card {
+  width: min(95vw, 620px);
+  background:
+    radial-gradient(circle at 15% 12%, rgba(255, 79, 163, 0.16), transparent 44%),
+    radial-gradient(circle at 85% 88%, rgba(77, 125, 255, 0.2), transparent 48%),
+    linear-gradient(170deg, #100817 0%, #090510 55%, #070b18 100%);
+  border: 1.5px solid rgba(255, 79, 163, 0.55);
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.92), 0 0 36px rgba(255, 79, 163, 0.22), 0 0 24px rgba(77, 125, 255, 0.18);
+  font-family: var(--font-mono);
+  text-align: left;
+  padding: 26px 20px 26px;
+}
+
+.lyrics-ascii-banner {
+  font-family: var(--font-mono);
+  font-size: clamp(0.56rem, 2.05vw, 0.82rem);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--tv-pink-soft);
+  text-shadow: -1px 0 rgba(255, 79, 163, 0.75), 1px 0 rgba(77, 125, 255, 0.75);
+  margin-bottom: 14px;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.lyrics-sync-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(148, 181, 255, 0.42);
+  margin-bottom: 18px;
+}
+
+.lyrics-play-btn {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 79, 163, 0.65);
+  background: linear-gradient(90deg, rgba(255, 79, 163, 0.24), rgba(77, 125, 255, 0.24));
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.lyrics-play-btn:hover { transform: scale(1.03); box-shadow: 0 0 18px rgba(255, 79, 163, 0.45); }
+
+.lyrics-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  overflow: hidden;
+}
+.lyrics-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--tv-pink), var(--tv-blue-soft));
+  transition: width 0.15s linear;
+}
+.lyrics-time-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  color: rgba(244, 236, 247, 0.62);
+  margin-top: 5px;
+}
+
+.lyrics-ascii-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lyrics-section-head {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: var(--tv-blue-soft);
+  text-align: center;
+  padding: 6px 0 2px;
+  border-top: 1px dashed rgba(255, 153, 204, 0.25);
+}
+
+.lyrics-stanza {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-left: 2px solid rgba(255, 79, 163, 0.28);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 0 8px 8px 0;
+}
+
+.lyric-line {
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: clamp(0.76rem, 2.4vw, 0.88rem);
+  line-height: 1.65;
+  color: rgba(244, 236, 247, 0.56);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 5px;
+  transition: color 0.25s ease, background 0.25s ease, transform 0.25s ease, text-shadow 0.25s ease;
+}
+.lyric-line:hover { color: rgba(255, 255, 255, 0.88); background: rgba(255, 79, 163, 0.08); }
+.lyric-line.is-past { color: rgba(244, 236, 247, 0.72); }
+.lyric-line.is-active {
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(255, 79, 163, 0.22), rgba(77, 125, 255, 0.14));
+  text-shadow: -1.4px 0 rgba(255, 79, 163, 0.9), 1.4px 0 rgba(77, 125, 255, 0.9), 0 0 12px rgba(255, 153, 204, 0.65);
+  transform: translateX(4px);
+}
+.lyric-line.dialogue-a { color: rgba(255, 153, 204, 0.75); }
+.lyric-line.dialogue-b { color: rgba(148, 181, 255, 0.78); text-align: right; }
+.lyric-line.dialogue-a.is-active, .lyric-line.dialogue-b.is-active { color: #ffffff; }
+
+.tv-ascii-art-figure {
+  margin: 4px auto;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 153, 204, 0.35);
+  background: rgba(7, 4, 12, 0.88);
+  text-align: center;
+  max-width: 340px;
+  width: 100%;
+}
+.tv-ascii-art-canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
+.tv-ascii-art-cap { font-size: 0.64rem; letter-spacing: 0.12em; color: rgba(148, 181, 255, 0.75); margin-top: 6px; }
+
+/* =========================================================
+   TV GIRL · MI DESEO DE NAVIDAD (DANIELA)
+   ========================================================= */
 .tvgirl-card {
   background:
     radial-gradient(circle at 12% 10%, rgba(255, 79, 163, calc(0.16 + var(--beat) * 0.16)), transparent 44%),
@@ -655,8 +892,8 @@ body {
 .polaroid-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #191224; border: 1px solid rgba(255, 153, 204, 0.35); border-radius: 6px; padding: 8px 8px 10px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.58); display: flex; flex-direction: column; }
 .roblox-img-box { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 3px; background: #09060e; flex-shrink: 0; }
 .roblox-caption { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--font-mono); font-size: 0.72rem; color: #f4ecf7; position: relative; }
-.flip-badge { position: absolute; right: 2px; font-size: 0.78rem; color: rgba(244, 236, 247, 0.55); }
-.split-heart { background: linear-gradient(90deg, var(--tv-pink) 50%, var(--tv-blue) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 0.95rem; }
+.flip-badge { position: absolute; right: 2px; color: rgba(244, 236, 247, 0.55); }
+.split-heart-ico { color: var(--tv-pink); }
 
 .polaroid-back { transform: rotateY(180deg); background: radial-gradient(circle at center, #221433 0%, #130b1e 100%); justify-content: space-between; align-items: center; padding: 16px 12px 12px; text-align: center; color: #f4ecf7; }
 .back-date { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em; color: var(--tv-pink-soft); }
@@ -669,7 +906,7 @@ body {
   color: var(--tv-pink-soft);
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
@@ -679,7 +916,7 @@ body {
 .mini-player { background: linear-gradient(160deg, rgba(77, 125, 255, 0.2) 0%, rgba(255, 79, 163, 0.18) 100%); border: 1.5px solid rgba(148, 181, 255, 0.42); border-radius: 10px; padding: 12px; text-align: left; }
 .player-art { display: flex; align-items: center; justify-content: space-around; gap: 8px; background: rgba(9, 6, 15, 0.82); border: 1px solid rgba(255, 79, 163, 0.35); border-radius: 6px; padding: 8px; margin-bottom: 10px; }
 #vinyl-ascii-canvas { width: 92px; height: 92px; display: block; cursor: pointer; flex-shrink: 0; }
-.player-cats-ascii { width: 66px; height: auto; }
+.player-cats-crisp { width: 66px; height: auto; display: block; filter: drop-shadow(0 0 10px rgba(255, 79, 163, 0.35)); }
 .player-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .player-track { display: block; font-family: var(--font-mono); font-size: 0.84rem; color: #fff; }
 .player-eq { font-family: var(--font-mono); font-size: 0.72rem; color: var(--tv-pink-soft); text-shadow: 0 0 8px rgba(255, 79, 163, 0.65); letter-spacing: 0.04em; }
@@ -690,12 +927,22 @@ body {
 
 .tv-stamps-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 9px; margin: 4px auto 14px; position: relative; z-index: 4; }
 .us-doodle { display: inline-flex; align-items: center; gap: 9px; padding: 6px 13px; border-radius: 999px; border: 1px dashed rgba(255, 153, 204, 0.45); background: rgba(255, 79, 163, 0.08); font-family: var(--font-mono); font-size: 0.73rem; color: #f4ecf7; cursor: pointer; }
-.kiss-stamp { width: 34px; height: 34px; border-radius: 50%; border: 1px dashed rgba(255, 153, 204, 0.5); background: rgba(255, 79, 163, 0.12); font-size: 1rem; display: grid; place-items: center; cursor: pointer; }
-.wish-star-btn { padding: 6px 12px; border-radius: 999px; border: 1px dashed rgba(148, 181, 255, 0.55); background: rgba(77, 125, 255, 0.14); color: var(--tv-blue-soft); font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
+.kiss-stamp { width: 38px; height: 34px; border-radius: 999px; border: 1px dashed rgba(255, 153, 204, 0.55); background: rgba(255, 79, 163, 0.14); color: var(--tv-pink); display: grid; place-items: center; cursor: pointer; transition: transform 0.2s ease; }
+.kiss-stamp:hover { transform: scale(1.1); }
+.wish-star-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px dashed rgba(148, 181, 255, 0.55); background: rgba(77, 125, 255, 0.14); color: var(--tv-blue-soft); font-family: var(--font-mono); font-size: 0.7rem; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
 .wish-star-btn:hover { transform: translateY(-1px); background: rgba(77, 125, 255, 0.26); color: #fff; }
 .star-pink { color: var(--tv-pink); }
 .star-blue { color: var(--tv-blue-soft); }
 .doodle-arrow em { color: var(--gold); font-style: italic; }
+
+/* Stamped lipstick kiss mark Easter egg */
+.kiss-mark-overlay {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+  color: var(--tv-pink);
+  filter: drop-shadow(0 0 8px rgba(255, 79, 163, 0.6));
+}
 
 .spotify-match-card { position: relative; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin: 0 auto 14px; border-radius: 12px; background: linear-gradient(135deg, rgba(84, 58, 168, 0.26) 0%, rgba(255, 79, 163, 0.14) 100%); border: 1px solid rgba(154, 134, 248, 0.45); text-align: left; }
 .spotify-match-btn { border: none; background: #0c0818; padding: 0; cursor: pointer; flex-shrink: 0; width: 96px; aspect-ratio: 365 / 616; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 16px rgba(96, 68, 200, 0.45); }
@@ -735,7 +982,7 @@ body {
 .lightbox-media-wrap { width: 100%; display: flex; justify-content: center; }
 .lightbox-frame img, .lightbox-frame canvas { max-width: 100%; max-height: 66svh; object-fit: contain; border-radius: 4px; display: block; }
 .lightbox-frame figcaption { font-style: italic; font-size: 1.05rem; color: var(--text-warm); }
-.lightbox-close { position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--burgundy); color: #fff; font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.lightbox-close { position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--burgundy); color: #fff; display: grid; place-items: center; cursor: pointer; }
 
 .sparkle-particle { position: fixed; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #fff8dc 0%, var(--gold) 55%, var(--gold-dim) 100%); box-shadow: 0 0 10px rgba(235, 204, 117, 0.9); pointer-events: none; }
 
@@ -744,7 +991,8 @@ body {
   .music-btn { padding: 6px 11px; gap: 7px; }
   .np-track { font-size: 0.78rem; }
   .ascii-letter-panel { padding: 16px 14px 20px; }
-  .album-card, .tvgirl-card { padding: 26px 14px 22px; }
+  .album-card, .tvgirl-card, .lyrics-ascii-card, .crt-tv-card { padding: 26px 14px 22px; }
+  .gifts-tray { grid-template-columns: 1fr; }
   .tv-scrapbook-grid { grid-template-columns: 1fr; gap: 16px; }
   .polaroid-flip-scene { max-width: 215px; margin: 0 auto; }
   .mini-player { max-width: 270px; width: 100%; margin: 0 auto; }

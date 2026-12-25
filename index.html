@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
-  <!-- Hidden SVG path geometry source for faithful handwritten Anieerx♡ and Nox -->
+  <!-- Hidden SVG geometry for handwritten Anieerx♡, Nox, and detailed vector icon library (zero emojis) -->
   <svg class="svg-defs" aria-hidden="true">
     <path id="src-anieerx-1" d="M 46 116 C 68 78, 92 42, 118 22 C 106 52, 92 84, 78 112 M 44 64 C 24 62, 22 40, 42 36 C 62 32, 68 50, 52 60 C 74 62, 100 58, 124 54" />
     <path id="src-anieerx-2" d="M 118 98 C 124 80, 134 74, 138 96 C 144 76, 154 74, 156 96 C 160 100, 168 94, 174 80 C 172 96, 178 102, 188 94 C 200 84, 204 72, 194 74 C 184 76, 184 98, 200 98 C 214 98, 224 84, 222 74 C 214 72, 210 96, 226 98 C 238 98, 246 84, 250 74 C 254 84, 256 98, 266 96 C 276 94, 286 82, 294 74 C 284 88, 276 102, 274 114 C 272 128, 288 134, 306 124 C 318 118, 326 104, 338 98 C 350 92, 364 102, 356 114 C 368 118, 366 134, 348 134 C 330 134, 314 122, 306 124" />
@@ -20,14 +20,120 @@
     <path id="src-nox-1" d="M 52 94 C 36 90, 32 110, 48 114 C 66 118, 70 84, 56 42 L 102 124 C 85 88, 82 44, 110 30 C 122 24, 134 28, 127 42" />
     <path id="src-nox-2" d="M 148 84 C 126 78, 116 102, 134 112 C 152 120, 164 98, 150 84 C 140 74, 128 88, 138 98 C 150 108, 172 94, 186 68" />
     <path id="src-nox-3" d="M 186 68 C 202 88, 218 106, 232 122 C 254 88, 286 46, 326 18 C 276 58, 230 96, 184 134 C 138 166, 74 176, 34 160 C 18 152, 18 136, 40 128" />
+
+    <!-- Detailed SVG Icon Symbols -->
+    <symbol id="ico-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2.2l1.3-2h6l1.3 2h2.2A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/>
+      <circle cx="12" cy="13" r="4"/>
+      <circle cx="12" cy="13" r="1.6"/>
+      <path d="M17.5 9h.01M6.5 9h1.5"/>
+    </symbol>
+
+    <symbol id="ico-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.5 3 12 6.5 15.5 3"/>
+      <rect x="2.5" y="6.5" width="19" height="13.5" rx="2.5"/>
+      <rect x="5" y="9" width="10.5" height="8.5" rx="1.2"/>
+      <circle cx="18.5" cy="11" r="0.9" fill="currentColor"/>
+      <circle cx="18.5" cy="14" r="0.9" fill="currentColor"/>
+      <path d="M17.5 17h2M7 20l-1 1.5M17 20l1 1.5"/>
+    </symbol>
+
+    <symbol id="ico-cassette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="5" width="20" height="14" rx="2"/>
+      <circle cx="8" cy="11.5" r="2.2"/>
+      <circle cx="16" cy="11.5" r="2.2"/>
+      <path d="M8 9.3h8M8 13.7h8M6 19l1.4-2.5h9.2L18 19"/>
+      <circle cx="4.5" cy="7.5" r="0.5" fill="currentColor"/>
+      <circle cx="19.5" cy="7.5" r="0.5" fill="currentColor"/>
+    </symbol>
+
+    <symbol id="ico-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.5c.8 5.2 2.3 6.7 7.5 7.5-5.2.8-6.7 2.3-7.5 7.5-.8-5.2-2.3-6.7-7.5-7.5 5.2-.8 6.7-2.3 7.5-7.5z"/>
+      <path d="M18.5 15.5c.3 1.8.8 2.3 2.6 2.6-1.8.3-2.3.8-2.6 2.6-.3-1.8-.8-2.3-2.6-2.6 1.8-.3 2.3-.8 2.6-2.6z"/>
+      <path d="M5.5 3.5c.2 1.2.6 1.6 1.8 1.8-1.2.2-1.6.6-1.8 1.8-.2-1.2-.6-1.6-1.8-1.8 1.2-.2 1.6-.6 1.8-1.8z"/>
+    </symbol>
+
+    <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7.5 10.5V7.5a4.5 4.5 0 0 1 9 0v3"/>
+      <rect x="4.5" y="10.5" width="15" height="10.5" rx="2.2"/>
+      <circle cx="12" cy="15.2" r="1.4"/>
+      <path d="M12 16.6v2"/>
+    </symbol>
+
+    <symbol id="ico-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 2.6 2.6 6.1 6.6.6-5 4.4 1.5 6.5L12 16.8 6.3 20.2l1.5-6.5-5-4.4 6.6-.6z"/>
+    </symbol>
+
+    <symbol id="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.2 14.8A8.5 8.5 0 1 1 9.2 3.8a6.7 6.7 0 0 0 11 11z"/>
+      <path d="M16.5 5.5v2M15.5 6.5h2"/>
+    </symbol>
+
+    <symbol id="ico-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20.2s-7.5-4.6-9.2-9.2C1.6 7.6 4 4.5 7.4 4.5c2 0 3.6 1 4.6 2.6 1-1.6 2.6-2.6 4.6-2.6 3.4 0 5.8 3.1 4.6 6.5-1.7 4.6-9.2 9.2-9.2 9.2z"/>
+    </symbol>
+
+    <symbol id="ico-kiss" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12.2C6.8 7.5 11.4 5.5 14 8.2c.9.9 1.6 1.2 2 1.2s1.1-.3 2-1.2c2.6-2.7 7.2-.7 11 4-4.2 1.2-8.4 1.2-13 .2-4.6 1-8.8 1-13-.2z" fill="currentColor" fill-opacity="0.28"/>
+      <path d="M4.2 13.4c3.6 4.8 7.8 6.8 11.8 6.8s8.2-2 11.8-6.8c-3.8 1.6-7.8 2.2-11.8 1.4-4 .8-8 .2-11.8-1.4z" fill="currentColor" fill-opacity="0.22"/>
+      <path d="M11 9.5c.3 1 .5 1.8.3 2.5M16 10v2.2M21 9.5c-.3 1-.5 1.8-.3 2.5M12 16.5c.6.8 1.2 1.5 1.8 1.8M20 16.5c-.6.8-1.2 1.5-1.8 1.8"/>
+    </symbol>
+
+    <symbol id="ico-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5.5l11-2V16"/>
+      <circle cx="6.5" cy="18" r="2.5"/>
+      <circle cx="17.5" cy="16" r="2.5"/>
+      <path d="M9 9.5l11-2"/>
+    </symbol>
+
+    <symbol id="ico-play" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M7.5 5.2 19 12 7.5 18.8z"/>
+    </symbol>
+
+    <symbol id="ico-pause" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="6.5" y="5" width="3.8" height="14" rx="1"/>
+      <rect x="13.7" y="5" width="3.8" height="14" rx="1"/>
+    </symbol>
+
+    <symbol id="ico-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 6.5 14 12l-9 5.5z" fill="currentColor"/>
+      <path d="M17.5 6.5v11"/>
+    </symbol>
+
+    <symbol id="ico-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 4h5v5M9 20H4v-5M20 4l-6.5 6.5M4 20l6.5-6.5"/>
+    </symbol>
+
+    <symbol id="ico-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 11A8 8 0 1 0 18.2 16"/>
+      <path d="M20 5v6h-6"/>
+    </symbol>
+
+    <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+
+    <symbol id="ico-backspace" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.5 6h10a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-10L3.5 12z"/>
+      <path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>
+    </symbol>
+
+    <symbol id="ico-shooting-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17 4.5 18.2 7.5 21.2 8.7 18.2 9.9 17 12.9 15.8 9.9 12.8 8.7 15.8 7.5z"/>
+      <path d="M12 12 3.5 20.5M9 10.5 4.5 15M13.5 15 9 19.5"/>
+    </symbol>
   </svg>
 
-  <!-- Fullscreen nocturnal winter sky: snow, Braille crescent moon, 3D rotating Christmas tree, pines, shooting stars -->
+  <!-- Fullscreen nocturnal winter sky: snow, Braille crescent moon, 3D rotating Christmas tree, shooting stars -->
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
   <div id="crt-scanlines" aria-hidden="true"></div>
   <div id="grain-overlay" aria-hidden="true"></div>
   <div id="sparkle-layer" aria-hidden="true"></div>
+
+  <!-- Interactive sky hotspots for Easter Eggs (Braille Moon & 3D Christmas Tree) -->
+  <button id="moon-hotspot" class="sky-hotspot moon-hotspot" type="button" aria-label="Tocar la luna nocturna"></button>
+  <button id="tree-hotspot" class="sky-hotspot tree-hotspot" type="button" aria-label="Tocar el árbol de Navidad"></button>
 
   <!-- Side A -> Side B Cassette Transition Overlay -->
   <div id="cassette-transition" class="cassette-transition" aria-hidden="true">
@@ -35,36 +141,53 @@
       <div class="cassette-frame">╭───────────────────────────╮</div>
       <div class="cassette-title">SIDE A  ──▶  SIDE B</div>
       <div class="cassette-reels">│  ( ◉ ) ═══════════ ( ◉ )  │</div>
-      <div class="cassette-sub">♪ LOVERS ROCK · PARA DANIELA ♪</div>
+      <div class="cassette-sub">LOVERS ROCK · PARA DANIELA</div>
       <div class="cassette-frame">╰───────────────────────────╯</div>
     </div>
   </div>
 
+  <!-- 4 Audio tracks: Lovers Rock Inst., Not Allowed Inst., Her's Harvey, Radiohead Creep -->
   <audio id="audio-carta" loop preload="auto" crossorigin="anonymous">
     <source src="audio/musica-1.mp3" type="audio/mpeg" />
   </audio>
   <audio id="audio-deseo" loop preload="auto" crossorigin="anonymous">
     <source src="audio/musica-2.mp3" type="audio/mpeg" />
   </audio>
+  <audio id="audio-harvey" loop preload="auto" crossorigin="anonymous">
+    <source src="audio/harvey.mp3" type="audio/mpeg" />
+  </audio>
+  <audio id="audio-creep" loop preload="auto" crossorigin="anonymous">
+    <source src="audio/creep.mp3" type="audio/mpeg" />
+  </audio>
 
-  <button id="music-toggle" class="music-btn" type="button" aria-label="Pausar o reanudar música" aria-pressed="false" hidden>
-    <svg class="sound-waves" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true">
-      <rect class="wave-bar bar-1" x="3" y="8" width="3" height="8" rx="1.5" />
-      <rect class="wave-bar bar-2" x="10" y="4" width="3" height="16" rx="1.5" />
-      <rect class="wave-bar bar-3" x="17" y="2" width="3" height="20" rx="1.5" />
-      <rect class="wave-bar bar-4" x="24" y="6" width="3" height="12" rx="1.5" />
-      <rect class="wave-bar bar-5" x="31" y="9" width="3" height="6" rx="1.5" />
-    </svg>
-    <span class="now-playing">
-      <span class="np-sub">Sonando <span id="mini-eq" class="mini-eq" aria-hidden="true">▁▃▅▃▁</span></span>
-      <span id="np-track" class="np-track">Pista I · Invierno</span>
-    </span>
-  </button>
+  <!-- Floating Music Control + Secret Mixtape Switcher -->
+  <div id="music-dock" class="music-dock" hidden>
+    <button id="music-toggle" class="music-btn" type="button" aria-label="Pausar o reanudar música" aria-pressed="false">
+      <svg class="sound-waves" viewBox="0 0 36 24" width="22" height="15" aria-hidden="true">
+        <rect class="wave-bar bar-1" x="3" y="8" width="3" height="8" rx="1.5" />
+        <rect class="wave-bar bar-2" x="10" y="4" width="3" height="16" rx="1.5" />
+        <rect class="wave-bar bar-3" x="17" y="2" width="3" height="20" rx="1.5" />
+        <rect class="wave-bar bar-4" x="24" y="6" width="3" height="12" rx="1.5" />
+        <rect class="wave-bar bar-5" x="31" y="9" width="3" height="6" rx="1.5" />
+      </svg>
+      <span class="now-playing">
+        <span class="np-sub">Sonando <span id="mini-eq" class="mini-eq" aria-hidden="true">▁▃▅▃▁</span></span>
+        <span id="np-track" class="np-track">Lovers Rock · Inst.</span>
+      </span>
+    </button>
+    <button id="track-next-btn" class="track-next-btn" type="button" aria-label="Cambiar pista secreta" title="Cambiar pista del mixtape">
+      <svg class="ico" width="15" height="15"><use href="#ico-next"/></svg>
+    </button>
+  </div>
 
   <main class="stage" id="stage">
-    <!-- ACTO 1: Sobre nocturno luminoso + terminal -->
+    <!-- ACTO 1: Sobre luminoso + terminal -->
     <section class="envelope-scene" id="envelope-scene" aria-label="Sobre navideño interactivo">
-      <p class="envelope-hint" id="envelope-hint">✦ toca el sello borgoña para abrir la carta ✦</p>
+      <p class="envelope-hint" id="envelope-hint">
+        <svg class="ico inline-ico" width="13" height="13"><use href="#ico-sparkle"/></svg>
+        toca el sello borgoña para abrir la carta
+        <svg class="ico inline-ico" width="13" height="13"><use href="#ico-sparkle"/></svg>
+      </p>
 
       <div class="ascii-envelope-box" id="ascii-envelope-box">
         <canvas id="envelope-ascii-canvas" width="440" height="300" role="button" tabindex="0" aria-label="Romper sello de lacre y abrir la carta"></canvas>
@@ -81,7 +204,7 @@
       </div>
     </section>
 
-    <!-- ACTO 2 & 3: Carta Nocturna con Botánica Viva, Caligrafía Magnética Anieerx♡ y Fuego Vivo Nox -->
+    <!-- ACTO 2 & 3: Carta Nocturna con Stickers Nítidos, Pistas 25/11/26, Botánica Viva, Anieerx♡ y Fuego Nox -->
     <article class="ascii-letter-panel" id="letter-panel" aria-label="Carta navideña para Anieerx" hidden>
       <div class="panel-sheen" id="letter-sheen" aria-hidden="true"></div>
       <span class="corner-ornament tl" aria-hidden="true">╭─✦</span>
@@ -89,21 +212,23 @@
       <span class="corner-ornament bl" aria-hidden="true">╰─☾</span>
       <span class="corner-ornament br" aria-hidden="true">☾─╯</span>
 
-      <!-- Botánica navideña interactiva en vivo (Nochebuenas, acebo y estrellas que rebotan al tocar) -->
+      <!-- Botánica navideña interactiva en vivo -->
       <div class="botanical-canvas-wrap">
         <canvas id="botanical-canvas" width="600" height="72" aria-label="Flores de Nochebuena y acebo navideño interactivo"></canvas>
       </div>
 
       <header class="ascii-letter-header">
         <div class="header-row">
-          <span class="date-tag">25 · XII</span>
+          <button class="date-tag pin-clue-btn" type="button" data-clue="pista I · el día (25)">
+            <span class="pin-clue">25</span> · XII
+          </button>
           <span class="para-tag">PARA</span>
-          <button class="ascii-sticker-btn" type="button" data-caption="gatito curioso ✦" aria-label="Gatito negro curioso">
-            <canvas class="braille-thumb-canvas" data-src="stickers/cat-black-collar.png" data-cols="20" width="76" height="82"></canvas>
+          <button id="sticker-cat-black" class="crisp-sticker-btn" type="button" aria-label="Gatito negro curioso">
+            <img src="stickers/cat-black-collar.png" alt="Gatito negro" class="crisp-sticker-img" />
           </button>
         </div>
 
-        <!-- Caligrafía exacta "Anieerx ♡" formada por magnetismo de partículas luminosas -->
+        <!-- Caligrafía exacta "Anieerx ♡" magnética y viva -->
         <div class="anieerx-canvas-wrap">
           <canvas id="anieerx-ascii-canvas" width="440" height="150" aria-label="Anieerx"></canvas>
         </div>
@@ -111,37 +236,56 @@
         <div class="unicode-divider" aria-hidden="true">─── ✦ ─── ☾ ─── ✦ ───</div>
       </header>
 
-      <!-- Cuerpo de la carta: revelación por densidad de fósforo + copos que aterrizan -->
+      <!-- Cuerpo de la carta (con pistas brillantes 25, 11, 26 integradas) -->
       <section class="letter-body" aria-live="polite">
         <div id="letter-text" class="ascii-letter-text"></div>
       </section>
 
-      <!-- 3 Notas secretas con marcos tejidos -->
+      <!-- 3 Notas secretas con iconos SVG -->
       <section class="hidden-notes reveal-on-scroll" id="hidden-notes" aria-label="Notas secretas">
-        <p class="ascii-section-label">✦ tres pequeños secretos para ti ✦</p>
+        <p class="ascii-section-label">
+          <svg class="ico inline-ico" width="12" height="12"><use href="#ico-star"/></svg>
+          tres pequeños secretos para ti
+          <svg class="ico inline-ico" width="12" height="12"><use href="#ico-star"/></svg>
+        </p>
         <div class="notes-grid">
-          <button class="note-seal" type="button" data-note="0">✦ Lo que admiro</button>
-          <button class="note-seal" type="button" data-note="1">☾ Mi calma</button>
-          <button class="note-seal" type="button" data-note="2">♡ Una promesa</button>
+          <button class="note-seal" type="button" data-note="0">
+            <svg class="ico" width="13" height="13"><use href="#ico-star"/></svg>
+            <span>Lo que admiro</span>
+          </button>
+          <button class="note-seal" type="button" data-note="1">
+            <svg class="ico" width="13" height="13"><use href="#ico-moon"/></svg>
+            <span>Mi calma</span>
+          </button>
+          <button class="note-seal" type="button" data-note="2">
+            <svg class="ico" width="13" height="13"><use href="#ico-heart"/></svg>
+            <span>Una promesa</span>
+          </button>
         </div>
         <div class="note-reveal-box" id="note-reveal-box" aria-live="polite" hidden></div>
       </section>
 
-      <!-- Estampillas táctiles + gatito sonrojado en Braille HD -->
+      <!-- Estampillas táctiles + pistas discretas + gatito blanco sonrojado nítido -->
       <div class="tactile-stamps reveal-on-scroll" id="tactile-stamps" aria-label="Sellos táctiles">
-        <button class="ascii-sticker-btn" type="button" data-caption="gatito sonrojado ♡" aria-label="Gatito blanco sonrojado">
-          <canvas class="braille-thumb-canvas" data-src="stickers/cat-blush-white.png" data-cols="20" width="74" height="72"></canvas>
+        <button id="sticker-cat-white" class="crisp-sticker-btn" type="button" aria-label="Gatito blanco sonrojado">
+          <img src="stickers/cat-blush-white.png" alt="Gatito sonrojado" class="crisp-sticker-img" />
         </button>
-        <button class="tactile-stamp" type="button" data-phrase="te pienso siempre ✦">╭25·12╮</button>
-        <button class="tactile-stamp stamp-heart" type="button" data-phrase="mi lugar seguro ♥">╭ ♥ ╮</button>
-        <button class="tactile-stamp stamp-moon" type="button" data-phrase="mi luna bonita ☾">╭ ☾ ╮</button>
+        <button class="tactile-stamp" type="button" data-phrase="pista I · el día (25)">
+          <span class="pin-clue">25</span>·12
+        </button>
+        <button class="tactile-stamp stamp-heart" type="button" data-phrase="pista II · el mes (11)">
+          <span class="pin-clue">11</span>:11
+        </button>
+        <button class="tactile-stamp stamp-moon" type="button" data-phrase="pista III · el año (26)">
+          20<span class="pin-clue">26</span>
+        </button>
       </div>
 
-      <!-- Pie: Gatito con audífonos en Braille HD + Firma Nox con FUEGO Y BRASAS VIVAS -->
+      <!-- Pie: Gatito con audífonos nítido (Easter egg hacia TV!) + Firma Nox con fuego y brasas vivas -->
       <footer class="letter-footer">
         <div class="footer-sign-row">
-          <button class="ascii-sticker-btn" type="button" data-caption="escuchando nuestra música ♪" aria-label="Gatito con audífonos">
-            <canvas class="braille-thumb-canvas" data-src="stickers/cat-headphones.png" data-cols="19" width="70" height="88"></canvas>
+          <button id="sticker-cat-headphones" class="crisp-sticker-btn" type="button" aria-label="Gatito con audífonos">
+            <img src="stickers/cat-headphones.png" alt="Gatito con audífonos" class="crisp-sticker-img tall-sticker" />
           </button>
 
           <div class="signature-block" id="signature-block">
@@ -150,17 +294,87 @@
           </div>
         </div>
 
-        <!-- Dos regalos secretos: Álbum de recuerdos + Deseo de Navidad Lovers Rock -->
-        <div class="wish-cta-wrap" id="wish-cta-wrap">
-          <button id="album-btn" class="ascii-btn-secondary" type="button">
-            <span>📸 Abrir nuestros recuerdos</span>
+        <!-- Bandeja limpia 2×2 de 4 Regalos Secretos (Iconos SVG detallados, cero emojis) -->
+        <div class="gifts-tray" id="wish-cta-wrap">
+          <button id="album-btn" class="gift-btn gift-secondary" type="button">
+            <svg class="ico" width="17" height="17"><use href="#ico-camera"/></svg>
+            <span>Nuestros recuerdos</span>
+            <svg id="album-lock-badge" class="ico lock-mini" width="13" height="13"><use href="#ico-lock"/></svg>
           </button>
-          <button id="wish-btn" class="ascii-btn-primary" type="button">
-            <span>Abrir mi deseo de Navidad ✨</span>
+
+          <button id="tv-btn" class="gift-btn gift-secondary" type="button">
+            <svg class="ico" width="17" height="17"><use href="#ico-tv"/></svg>
+            <span>Clips secretos</span>
+          </button>
+
+          <button id="lyrics-btn" class="gift-btn gift-tv" type="button">
+            <svg class="ico" width="17" height="17"><use href="#ico-cassette"/></svg>
+            <span>Carta Lovers Rock</span>
+          </button>
+
+          <button id="wish-btn" class="gift-btn gift-primary" type="button">
+            <svg class="ico" width="17" height="17"><use href="#ico-sparkle"/></svg>
+            <span>Mi deseo de Navidad</span>
           </button>
         </div>
       </footer>
     </article>
+
+    <!-- MODAL PIN: Bóveda de seguridad 25/11/26 para desbloquear Nuestros Recuerdos -->
+    <section class="secret-modal" id="pin-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+      <div class="secret-backdrop" id="pin-backdrop"></div>
+      <div class="secret-scroll-wrap" id="pin-scroll-wrap">
+        <div class="ascii-modal-card pin-card" id="pin-card">
+          <span class="corner-ornament tl" aria-hidden="true">╭─✦</span>
+          <span class="corner-ornament tr" aria-hidden="true">✦─╮</span>
+          <button id="pin-close" class="secret-close" type="button" aria-label="Cerrar candado">
+            <svg class="ico" width="16" height="16"><use href="#ico-close"/></svg>
+          </button>
+
+          <!-- Candado SVG detallado cuyo arco se abre físicamente al desbloquear -->
+          <div class="pin-lock-wrap">
+            <svg id="pin-lock-svg" class="pin-lock-svg" viewBox="0 0 64 64" width="58" height="58" aria-hidden="true">
+              <path class="lock-shackle" d="M21 28V20a11 11 0 0 1 22 0v8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+              <rect x="13" y="28" width="38" height="28" rx="6" fill="rgba(235, 204, 117, 0.1)" stroke="currentColor" stroke-width="2.4"/>
+              <circle cx="32" cy="40" r="3.4" fill="currentColor"/>
+              <path d="M32 43.2v5.2" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <span class="modal-tag">ACCESO PRIVADO · DD / MM / AA</span>
+          <h2 id="pin-title" class="album-title pin-heading">Nuestros recuerdos</h2>
+          <p id="pin-hint" class="pin-hint">Ingresa la fecha secreta escondida en los números dorados de la carta</p>
+
+          <div class="pin-display" id="pin-display" aria-live="polite">
+            <span class="pin-slot" data-slot="0">_</span>
+            <span class="pin-slot" data-slot="1">_</span>
+            <span class="pin-sep">/</span>
+            <span class="pin-slot" data-slot="2">_</span>
+            <span class="pin-slot" data-slot="3">_</span>
+            <span class="pin-sep">/</span>
+            <span class="pin-slot" data-slot="4">_</span>
+            <span class="pin-slot" data-slot="5">_</span>
+          </div>
+
+          <div class="pin-keypad" role="group" aria-label="Teclado numérico">
+            <button class="pin-key" type="button" data-key="1">1</button>
+            <button class="pin-key" type="button" data-key="2">2</button>
+            <button class="pin-key" type="button" data-key="3">3</button>
+            <button class="pin-key" type="button" data-key="4">4</button>
+            <button class="pin-key" type="button" data-key="5">5</button>
+            <button class="pin-key" type="button" data-key="6">6</button>
+            <button class="pin-key" type="button" data-key="7">7</button>
+            <button class="pin-key" type="button" data-key="8">8</button>
+            <button class="pin-key" type="button" data-key="9">9</button>
+            <button class="pin-key key-action" type="button" data-key="clear">C</button>
+            <button class="pin-key" type="button" data-key="0">0</button>
+            <button class="pin-key key-action" type="button" data-key="back" aria-label="Borrar">
+              <svg class="ico" width="18" height="18"><use href="#ico-backspace"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ACTO 4A: Regalo Escondido #1 — Álbum de 4 fotos en Braille HD con cortina de revelado -->
     <section class="secret-modal" id="album-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="album-title">
@@ -169,13 +383,15 @@
         <div class="ascii-modal-card album-card" id="album-card">
           <span class="corner-ornament tl" aria-hidden="true">╭─✦</span>
           <span class="corner-ornament tr" aria-hidden="true">✦─╮</span>
-          <button id="album-close" class="secret-close" type="button" aria-label="Cerrar álbum">×</button>
-          <span class="modal-tag">✦ TOCA CADA FOTO PARA REVELARLA ✦</span>
+          <button id="album-close" class="secret-close" type="button" aria-label="Cerrar álbum">
+            <svg class="ico" width="16" height="16"><use href="#ico-close"/></svg>
+          </button>
+          <span class="modal-tag">25 / 11 / 26 · TOCA CADA FOTO PARA REVELARLA</span>
           <h2 id="album-title" class="album-title">Pequeños instantes contigo</h2>
           <div id="album-quote" class="album-quote"></div>
 
           <div class="ascii-photo-grid">
-            <div class="ascii-photo-tile" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles ✦">
+            <div class="ascii-photo-tile" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles">
               <div class="photo-dual-frame">
                 <canvas class="braille-photo-canvas" data-src="img/recuerdo-1.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-1.jpg" alt="Pequeña cámara plateada de recuerdo" />
@@ -184,11 +400,13 @@
               </div>
               <div class="tile-footer">
                 <span class="tile-caption">nuestros detalles</span>
-                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">
+                  <svg class="ico" width="13" height="13"><use href="#ico-expand"/></svg>
+                </button>
               </div>
             </div>
 
-            <div class="ascii-photo-tile" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito ♡">
+            <div class="ascii-photo-tile" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito">
               <div class="photo-dual-frame">
                 <canvas class="braille-photo-canvas" data-src="img/recuerdo-2.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-2.jpg" alt="Selfie juntos apoyados" />
@@ -197,11 +415,13 @@
               </div>
               <div class="tile-footer">
                 <span class="tile-caption">mi refugio</span>
-                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">
+                  <svg class="ico" width="13" height="13"><use href="#ico-expand"/></svg>
+                </button>
               </div>
             </div>
 
-            <div class="ascii-photo-tile" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo ☾">
+            <div class="ascii-photo-tile" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo">
               <div class="photo-dual-frame">
                 <canvas class="braille-photo-canvas" data-src="img/recuerdo-3.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-3.jpg" alt="Selfie juntos en el pasto" />
@@ -210,11 +430,13 @@
               </div>
               <div class="tile-footer">
                 <span class="tile-caption">tardes contigo</span>
-                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">
+                  <svg class="ico" width="13" height="13"><use href="#ico-expand"/></svg>
+                </button>
               </div>
             </div>
 
-            <div class="ascii-photo-tile" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti ♥">
+            <div class="ascii-photo-tile" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti">
               <div class="photo-dual-frame">
                 <canvas class="braille-photo-canvas" data-src="img/recuerdo-4.jpg" data-cols="44" width="352" height="388"></canvas>
                 <img class="real-photo-layer" src="img/recuerdo-4.jpg" alt="Selfie cercana juntos" />
@@ -223,7 +445,9 @@
               </div>
               <div class="tile-footer">
                 <span class="tile-caption">siempre cerca</span>
-                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">⤢</button>
+                <button class="tile-zoom-btn" type="button" aria-label="Ampliar foto">
+                  <svg class="ico" width="13" height="13"><use href="#ico-expand"/></svg>
+                </button>
               </div>
             </div>
           </div>
@@ -231,7 +455,82 @@
       </div>
     </section>
 
-    <!-- ACTO 4B: Regalo Secreto #2 — TV Girl · Lovers Rock (Único lugar donde aparece Daniela) -->
+    <!-- ACTO 4B: Regalo Escondido #2 — Mini Televisor Retro CRT con los 2 Videos Secretos -->
+    <section class="secret-modal" id="tv-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tv-modal-title">
+      <div class="secret-backdrop" id="tv-backdrop"></div>
+      <div class="secret-scroll-wrap" id="tv-scroll-wrap">
+        <div class="ascii-modal-card crt-tv-card" id="tv-card">
+          <span class="corner-ornament tl" aria-hidden="true">╭─✦</span>
+          <span class="corner-ornament tr" aria-hidden="true">✦─╮</span>
+          <button id="tv-close" class="secret-close" type="button" aria-label="Apagar televisor">
+            <svg class="ico" width="16" height="16"><use href="#ico-close"/></svg>
+          </button>
+
+          <span class="modal-tag">TV NAVIDEÑA · SEÑAL SECRETA</span>
+          <h2 id="tv-modal-title" class="album-title">Clips para sacarte una sonrisa</h2>
+
+          <div class="crt-bezel">
+            <div class="crt-screen-wrap">
+              <video id="secret-video" class="secret-video" playsinline controls preload="metadata"></video>
+              <canvas id="tv-ascii-canvas" class="tv-ascii-canvas" width="360" height="360" hidden></canvas>
+              <canvas id="tv-static-canvas" class="tv-static-canvas" width="240" height="180"></canvas>
+              <span id="tv-osd" class="tv-osd">CH 01</span>
+            </div>
+          </div>
+
+          <p id="tv-caption" class="tv-video-caption">Merry Christmas, twin — gatito saxofonista</p>
+
+          <div class="tv-controls-row">
+            <button class="tv-ch-btn is-active" type="button" data-ch="0">CH 01 · Saxofón</button>
+            <button class="tv-ch-btn" type="button" data-ch="1">CH 02 · Patita invernal</button>
+            <button id="tv-ascii-toggle" class="tv-mode-btn" type="button">Modo señal luminosa</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTO 4C: Regalo Escondido #3 — Carta Secreta 100% ASCII de TV Girl · Lovers Rock (Sincronizada con la canción) -->
+    <section class="secret-modal" id="lyrics-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lyrics-title">
+      <div class="secret-backdrop tv-backdrop" id="lyrics-backdrop"></div>
+      <div class="secret-scroll-wrap" id="lyrics-scroll-wrap">
+        <div class="ascii-modal-card lyrics-ascii-card" id="lyrics-card">
+          <span class="corner-ornament tl tv-orn" aria-hidden="true">╭─✦</span>
+          <span class="corner-ornament tr tv-orn" aria-hidden="true">✦─╮</span>
+          <button id="lyrics-close" class="secret-close" type="button" aria-label="Cerrar carta Lovers Rock">
+            <svg class="ico" width="16" height="16"><use href="#ico-close"/></svg>
+          </button>
+
+          <pre class="lyrics-ascii-banner" aria-hidden="true">╭──────────────────────────────────────────╮
+│  T V  G I R L   ·   L O V E R S  R O C K │
+╰──────────────────────────────────────────╯</pre>
+
+          <h2 id="lyrics-title" class="sr-only">Lovers Rock — TV Girl</h2>
+
+          <!-- Barra de reproducción sincronizada en vivo con la letra -->
+          <div class="lyrics-sync-bar">
+            <button id="lyrics-play-btn" class="lyrics-play-btn" type="button" aria-label="Reproducir o pausar sincronización">
+              <svg id="lyrics-play-ico" class="ico" width="16" height="16"><use href="#ico-play"/></svg>
+              <span id="lyrics-play-label">Reproducir sincronizado</span>
+            </button>
+            <div class="lyrics-progress-wrap">
+              <div class="lyrics-progress-track" id="lyrics-progress-track">
+                <div class="lyrics-progress-fill" id="lyrics-progress-fill"></div>
+              </div>
+              <div class="lyrics-time-row">
+                <span id="lyrics-cur-time">0:00</span>
+                <span id="lyrics-sync-status">toca cualquier verso para saltar</span>
+                <span id="lyrics-dur-time">3:33</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contenido 100% ASCII: Intro + Letra completa sincronizada + 4 ilustraciones TV Girl en ASCII neón -->
+          <div id="lyrics-ascii-body" class="lyrics-ascii-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTO 4D: Regalo Secreto #4 — Mi Deseo de Navidad (Único lugar donde aparece Daniela) -->
     <section class="secret-modal" id="secret-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="secret-title">
       <div class="secret-backdrop tv-backdrop" id="secret-backdrop"></div>
       <div class="secret-scroll-wrap" id="secret-scroll-wrap">
@@ -239,7 +538,9 @@
           <div class="panel-sheen tv-sheen" id="secret-sheen" aria-hidden="true"></div>
           <span class="corner-ornament tl tv-orn" aria-hidden="true">╭─✦</span>
           <span class="corner-ornament tr tv-orn" aria-hidden="true">✦─╮</span>
-          <button id="secret-close" class="secret-close" type="button" aria-label="Cerrar tarjeta secreta">×</button>
+          <button id="secret-close" class="secret-close" type="button" aria-label="Cerrar tarjeta secreta">
+            <svg class="ico" width="16" height="16"><use href="#ico-close"/></svg>
+          </button>
 
           <div class="tv-header">
             <span class="tv-badge">25.12 · SIDE B · LOVERS ROCK</span>
@@ -248,7 +549,7 @@
           </div>
 
           <div class="tv-scrapbook-grid">
-            <!-- Polaroid 3D volteable (Braille HD neón + cortina de revelado a foto original + reverso secreto) -->
+            <!-- Polaroid 3D volteable (Braille HD neón + cortina de revelado + reverso secreto) -->
             <div class="polaroid-flip-scene">
               <div id="roblox-polaroid" class="roblox-polaroid" role="button" tabindex="0" aria-label="Toca para voltear la Polaroid y ver la dedicatoria" aria-pressed="false">
                 <span class="pink-tape" aria-hidden="true"></span>
@@ -261,26 +562,26 @@
                     </div>
                     <div class="roblox-caption">
                       <span>me</span>
-                      <span class="split-heart" aria-hidden="true">♥</span>
+                      <svg class="ico split-heart-ico" width="14" height="14"><use href="#ico-heart"/></svg>
                       <span>you</span>
-                      <span class="flip-badge" aria-hidden="true">↻</span>
+                      <svg class="ico flip-badge" width="13" height="13"><use href="#ico-flip"/></svg>
                     </div>
                   </div>
                   <div class="polaroid-face polaroid-back">
                     <span class="back-date">25 · 12</span>
-                    <span class="back-note">Guardar esta foto contigo es guardar uno de mis pedacitos favoritos de felicidad.<br><br>Gracias por ser tú, Daniela. ♡</span>
+                    <span class="back-note">Guardar esta foto contigo es guardar uno de mis pedacitos favoritos de felicidad.<br><br>Gracias por ser tú, Daniela.</span>
                     <span class="back-sign">— Nox</span>
                   </div>
                 </div>
               </div>
-              <button id="roblox-mode-btn" class="micro-mode-btn" type="button">[ revelar foto real ]</button>
+              <button id="roblox-mode-btn" class="micro-mode-btn" type="button">revelar foto real</button>
             </div>
 
-            <!-- Reproductor Lovers Rock con vinilo giratorio + ecualizador en vivo -->
+            <!-- Reproductor Lovers Rock con vinilo giratorio + gatitos abrazados nítidos + ecualizador -->
             <div class="mini-player" aria-label="Reproductor Lovers Rock TV Girl">
               <div class="player-art">
                 <canvas id="vinyl-ascii-canvas" width="110" height="110" role="button" tabindex="0" aria-label="Toca el vinilo para pausar o reanudar"></canvas>
-                <canvas class="braille-thumb-canvas player-cats-ascii" data-src="stickers/cats-hug.png" data-cols="20" width="76" height="94" aria-hidden="true"></canvas>
+                <img src="stickers/cats-hug.png" alt="Gatitos abrazados" class="player-cats-crisp" />
               </div>
               <div class="player-meta">
                 <div class="player-title-row">
@@ -300,26 +601,30 @@
           </div>
 
           <div class="tv-stamps-row">
-            <button class="us-doodle tactile-stamp-tv" type="button" data-phrase="siempre tú, Daniela ♡">
-              <span class="doodle-me">me <b class="star-pink">★</b></span>
+            <button class="us-doodle tactile-stamp-tv" type="button" data-phrase="siempre tú, Daniela">
+              <span class="doodle-me">me <svg class="ico star-pink" width="12" height="12"><use href="#ico-star"/></svg></span>
               <span class="doodle-arrow">⇄ <em>us?</em></span>
-              <span class="doodle-you"><b class="star-blue">★</b> you</span>
+              <span class="doodle-you"><svg class="ico star-blue" width="12" height="12"><use href="#ico-star"/></svg> you</span>
             </button>
-            <button class="kiss-stamp tactile-stamp-tv" type="button" data-phrase="un beso infinito 💋" aria-label="Sello de beso rosa">
-              💋
+            <button id="kiss-stamp-btn" class="kiss-stamp" type="button" aria-label="Sello de beso rosa">
+              <svg class="ico" width="22" height="16"><use href="#ico-kiss"/></svg>
             </button>
             <button id="wish-star-btn" class="wish-star-btn" type="button" aria-label="Pedir un deseo al cielo">
-              ✦ estrella fugaz
+              <svg class="ico" width="14" height="14"><use href="#ico-shooting-star"/></svg>
+              <span>estrella fugaz</span>
             </button>
           </div>
 
           <!-- Match musical Spotify en Braille HD -->
           <div class="spotify-match-card">
-            <button class="spotify-match-btn" type="button" data-img="img/spotify-match.jpg" data-caption="Hasta la música sabe que encajamos ♪">
+            <button class="spotify-match-btn" type="button" data-img="img/spotify-match.jpg" data-caption="Hasta la música sabe que encajamos">
               <canvas id="spotify-ascii-canvas" class="braille-photo-canvas" data-src="img/spotify-match.jpg" data-cols="30" width="180" height="304"></canvas>
             </button>
             <div class="spotify-match-copy">
-              <span class="spotify-tag">♪ NUESTRO MATCH MUSICAL</span>
+              <span class="spotify-tag">
+                <svg class="ico inline-ico" width="12" height="12"><use href="#ico-music"/></svg>
+                NUESTRO MATCH MUSICAL
+              </span>
               <p id="spotify-note" class="spotify-note"></p>
               <span class="spotify-hint">toca la tarjeta para ampliar original</span>
             </div>
@@ -336,22 +641,24 @@
       </div>
     </section>
 
-    <!-- Lightbox interactivo con selector efecto luminoso ⇄ foto original -->
+    <!-- Lightbox interactivo con selector retrato luminoso ⇄ foto original -->
     <div class="photo-lightbox" id="photo-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Vista ampliada">
       <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
       <figure class="lightbox-frame" id="lightbox-frame">
-        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar foto">×</button>
+        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar foto">
+          <svg class="ico" width="15" height="15"><use href="#ico-close"/></svg>
+        </button>
         <div class="lightbox-media-wrap">
           <img id="lightbox-img" src="" alt="Recuerdo ampliado" />
           <canvas id="lightbox-ascii" hidden></canvas>
         </div>
         <figcaption id="lightbox-caption"></figcaption>
-        <button id="lightbox-toggle-mode" class="micro-mode-btn" type="button">[ ver retrato luminoso ]</button>
+        <button id="lightbox-toggle-mode" class="micro-mode-btn" type="button">ver retrato luminoso</button>
       </figure>
     </div>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="app.js?v=10" defer></script>
+  <script src="app.js?v=11" defer></script>
 </body>
 </html>
