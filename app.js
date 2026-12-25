@@ -1335,13 +1335,27 @@ function startTvLiveAsciiLoop() {
     if (!state.tvAsciiMode || !els.tvModal.classList.contains("is-open")) {
       state.tvAsciiRunning = false; return;
     }
-    if (now - lastDraw > 46 && vid.readyState >= 2) {
+    if (now - lastDraw > 46 && vid.readyState >= 2 && vid.videoWidth > 0) {
       lastDraw = now;
+      const vw = vid.videoWidth, vh = vid.videoHeight;
+      const vidRatio = vw / vh;
+      const W = cv.width, H = cv.height;
+      const boxRatio = W / H;
+
+      let drawW = W, drawH = H, offX = 0, offY = 0;
+      if (vidRatio > boxRatio) {
+        drawH = W / vidRatio;
+        offY = (H - drawH) / 2;
+      } else {
+        drawW = H * vidRatio;
+        offX = (W - drawW) / 2;
+      }
+
       octx.drawImage(vid, 0, 0, cols, rows);
       const data = octx.getImageData(0, 0, cols, rows).data;
-      const W = cv.width, H = cv.height, cw = W / cols, ch = H / rows;
-      ctx.fillStyle = "#060408"; ctx.fillRect(0, 0, W, H);
-      ctx.font = `600 ${Math.max(6, ch * 0.96).toFixed(1)}px "JetBrains Mono", monospace`;
+      const cw = drawW / cols, ch = drawH / rows;
+      ctx.fillStyle = "#050406"; ctx.fillRect(0, 0, W, H);
+      ctx.font = `600 ${Math.max(5.5, Math.min(cw * 1.4, ch * 0.96)).toFixed(1)}px "JetBrains Mono", monospace`;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -1350,7 +1364,7 @@ function startTvLiveAsciiLoop() {
           const lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255;
           const glyph = ASCII_RAMP[Math.min(ASCII_RAMP.length - 1, Math.floor(lum * ASCII_RAMP.length))];
           ctx.fillStyle = `rgb(${Math.min(255, R + 22)},${Math.min(255, G + 18)},${Math.min(255, B + 16)})`;
-          ctx.fillText(glyph, (c + 0.5) * cw, (r + 0.5) * ch);
+          ctx.fillText(glyph, offX + (c + 0.5) * cw, offY + (r + 0.5) * ch);
         }
       }
     }
@@ -2141,9 +2155,12 @@ function bindInteractions() {
     els.tvAsciiToggle.classList.toggle("is-active", state.tvAsciiMode);
     els.tvAsciiToggle.textContent = state.tvAsciiMode ? "Ver video original" : "Modo señal luminosa";
     els.tvAsciiCanvas.hidden = !state.tvAsciiMode;
-    els.secretVideo.hidden = state.tvAsciiMode;
     if (state.tvAsciiMode) startTvLiveAsciiLoop();
     haptic(10); SFX.chime(760);
+  });
+  els.tvAsciiCanvas.addEventListener("click", () => {
+    if (els.secretVideo.paused) els.secretVideo.play().catch(() => {});
+    else els.secretVideo.pause();
   });
 
   // Synced ASCII Lyrics Player Controls (strictly synced to audioLoversVoz = TV Girl Lovers Rock ORIGINAL CON VOZ)
