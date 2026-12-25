@@ -58,6 +58,13 @@ const els = {
   hiddenNotes: document.getElementById("hidden-notes"),
   noteRevealBox: document.getElementById("note-reveal-box"),
   tactileStamps: document.getElementById("tactile-stamps"),
+  memoryCollage: document.getElementById("memory-collage"),
+  photoLightbox: document.getElementById("photo-lightbox"),
+  lightboxBackdrop: document.getElementById("lightbox-backdrop"),
+  lightboxFrame: document.getElementById("lightbox-frame"),
+  lightboxClose: document.getElementById("lightbox-close"),
+  lightboxImg: document.getElementById("lightbox-img"),
+  lightboxCaption: document.getElementById("lightbox-caption"),
   signatureBlock: document.getElementById("signature-block"),
   noxSvg: document.getElementById("nox-signature"),
   wishCtaWrap: document.getElementById("wish-cta-wrap"),
@@ -102,7 +109,11 @@ const state = {
   audioEnergy: 0,
   tiltX: 0,
   tiltY: 0,
-  gyroEnabled: false
+  gyroEnabled: false,
+  signatureDone: false,
+  ripples: [],
+  shootingStars: [],
+  nextStarAt: 3500
 };
 
 const ASCII_GLYPHS = [".", ":", "+", "*", "0", "1", "✦", "#"];
@@ -597,8 +608,37 @@ function startAsciiBackground() {
     if (e.touches[0]) handlePointer(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
 
+  // Onda expansiva (ripple) al tocar cualquier parte de la pantalla
+  window.addEventListener("pointerdown", (e) => {
+    state.ripples.push({
+      x: e.clientX,
+      y: e.clientY,
+      r: 8,
+      maxR: Math.min(260, Math.max(150, w * 0.34)),
+      alpha: 0.72,
+      isTv: els.secretModal.classList.contains("is-open")
+    });
+  }, { passive: true });
+
+  function spawnShootingStar() {
+    const startX = Math.random() * w * 0.75 + w * 0.1;
+    const startY = Math.random() * h * 0.38;
+    const speed = 7.5 + Math.random() * 4.5;
+    const angle = Math.PI * (0.16 + Math.random() * 0.12);
+    state.shootingStars.push({
+      x: startX,
+      y: startY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      len: 75 + Math.random() * 60,
+      life: 1,
+      decay: 0.018 + Math.random() * 0.01
+    });
+  }
+
   function loop(now) {
-    const beat = sampleAudioEnergy(now || 0);
+    const tNow = now || 0;
+    const beat = sampleAudioEnergy(tNow);
     ctx.clearRect(0, 0, w, h);
 
     const lanternRadius = Math.min(w, h) * (0.4 + beat * 0.14);
@@ -612,6 +652,62 @@ function startAsciiBackground() {
     ctx.fillStyle = lantern;
     ctx.fillRect(0, 0, w, h);
 
+    // Estrellas fugaces ocasionales en el cielo nocturno
+    if (tNow > state.nextStarAt) {
+      spawnShootingStar();
+      state.nextStarAt = tNow + 6500 + Math.random() * 4500;
+    }
+
+    for (let s = state.shootingStars.length - 1; s >= 0; s--) {
+      const st = state.shootingStars[s];
+      st.x += st.vx;
+      st.y += st.vy;
+      st.life -= st.decay;
+      if (st.life <= 0) { state.shootingStars.splice(s, 1); continue; }
+
+      const tailX = st.x - (st.vx / 9) * st.len;
+      const tailY = st.y - (st.vy / 9) * st.len;
+      const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+      grad.addColorStop(0, `rgba(255, 248, 224, ${st.life})`);
+      grad.addColorStop(0.35, `rgba(235, 204, 117, ${st.life * 0.65})`);
+      grad.addColorStop(1, "rgba(235, 204, 117, 0)");
+
+      ctx.save();
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(st.x, st.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 252, 238, ${st.life})`;
+      ctx.shadowColor = "rgba(235, 204, 117, 0.9)";
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Ondas expansivas (ripples) al tocar la pantalla
+    for (let r = state.ripples.length - 1; r >= 0; r--) {
+      const rp = state.ripples[r];
+      rp.r += 4.2;
+      rp.alpha = Math.max(0, 0.72 * (1 - rp.r / rp.maxR));
+      if (rp.r >= rp.maxR) { state.ripples.splice(r, 1); continue; }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.isTv
+        ? `rgba(232, 67, 147, ${rp.alpha * 0.55})`
+        : `rgba(235, 204, 117, ${rp.alpha * 0.48})`;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -621,6 +717,21 @@ function startAsciiBackground() {
       d.y += d.vy;
       d.x += d.vx + Math.sin(d.phase) * 0.14;
 
+      // Empuje suave cuando una onda expansiva toca este carácter ASCII
+      let rippleBoost = 0;
+      for (let r = 0; r < state.ripples.length; r++) {
+        const rp = state.ripples[r];
+        const dx = d.x - rp.x;
+        const dy = d.y - rp.y;
+        const distR = Math.hypot(dx, dy);
+        if (Math.abs(distR - rp.r) < 28 && distR > 1) {
+          const force = (1 - Math.abs(distR - rp.r) / 28) * rp.alpha;
+          d.x += (dx / distR) * force * 2.4;
+          d.y += (dy / distR) * force * 2.4;
+          rippleBoost = Math.max(rippleBoost, force);
+        }
+      }
+
       if (d.y > h + 16) { d.y = -14; d.x = Math.random() * w; }
       if (d.x < -16) d.x = w + 14;
       if (d.x > w + 16) d.x = -14;
@@ -628,10 +739,10 @@ function startAsciiBackground() {
       const dist = Math.hypot(d.x - state.pointerX, d.y - state.pointerY);
       const boost = Math.max(0, 1 - dist / 240);
       const twinkle = 0.65 + Math.sin(d.phase * 1.8) * 0.35;
-      const alpha = Math.min(0.92, (d.baseAlpha + boost * 0.45 + beat * 0.25) * twinkle);
+      const alpha = Math.min(0.95, (d.baseAlpha + boost * 0.45 + beat * 0.25 + rippleBoost * 0.6) * twinkle);
 
       ctx.font = `${d.size}px "JetBrains Mono", monospace`;
-      ctx.fillStyle = boost > 0.22 || beat > 0.32
+      ctx.fillStyle = boost > 0.22 || beat > 0.32 || rippleBoost > 0.15
         ? `rgba(242, 208, 128, ${alpha})`
         : `rgba(222, 203, 172, ${alpha})`;
       ctx.fillText(d.char, d.x, d.y);
@@ -980,7 +1091,41 @@ function animateFireSignature(onComplete) {
     );
   });
 
-  tl.to(emberPaths, { opacity: 0.14, duration: 1.5, ease: "power2.out" });
+  tl.to(emberPaths, {
+    opacity: 0.14,
+    duration: 1.5,
+    ease: "power2.out",
+    onComplete: () => { state.signatureDone = true; }
+  });
+}
+
+// Efecto "brasa viva" al tocar la firma Nox después de escrita
+function reigniteNoxEmbers() {
+  if (!state.signatureDone) return;
+  const inkPaths = els.noxSvg.querySelectorAll(".sig-path");
+  const emberPaths = els.noxSvg.querySelectorAll(".sig-ember");
+
+  haptic([14, 24, 14]);
+  SFX.fireCrackle(1.25);
+
+  gsap.killTweensOf(emberPaths);
+  gsap.fromTo(
+    emberPaths,
+    { opacity: 0.95 },
+    { opacity: 0.14, duration: 2.0, ease: "power2.out" }
+  );
+
+  // Ráfagas de llamas, humo y chispas a lo largo de los 3 trazos
+  let bursts = 0;
+  const timer = setInterval(() => {
+    bursts++;
+    inkPaths.forEach((p) => {
+      const len = p.getTotalLength();
+      const pt = getSvgPointInViewport(p, Math.random() * len);
+      if (pt) spawnFireAt(pt.x, pt.y, 4);
+    });
+    if (bursts >= 12) clearInterval(timer);
+  }, 110);
 }
 
 /* =========================================================
@@ -1255,6 +1400,43 @@ function bindInteractiveDecorations() {
     SFX.paperUnfold();
   });
 
+  // Lightbox para ampliar las fotos del collage y la tarjeta Spotify
+  function openLightbox(src, caption) {
+    els.lightboxImg.src = src;
+    els.lightboxCaption.textContent = caption || "";
+    els.photoLightbox.classList.add("is-open");
+    els.photoLightbox.setAttribute("aria-hidden", "false");
+    haptic(10);
+    SFX.paperUnfold();
+    gsap.to(els.photoLightbox, { opacity: 1, duration: 0.35, ease: "power2.out" });
+    gsap.fromTo(els.lightboxFrame, { scale: 0.86, y: 18 }, { scale: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" });
+  }
+
+  function closeLightbox() {
+    gsap.to(els.lightboxFrame, { scale: 0.9, y: 12, duration: 0.25, ease: "power2.in" });
+    gsap.to(els.photoLightbox, {
+      opacity: 0,
+      duration: 0.28,
+      ease: "power2.in",
+      onComplete: () => {
+        els.photoLightbox.classList.remove("is-open");
+        els.photoLightbox.setAttribute("aria-hidden", "true");
+      }
+    });
+  }
+
+  document.querySelectorAll(".collage-polaroid, .spotify-match-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openLightbox(btn.dataset.img, btn.dataset.caption);
+    });
+  });
+
+  els.lightboxClose.addEventListener("click", closeLightbox);
+  els.lightboxBackdrop.addEventListener("click", closeLightbox);
+
+  // Brasa viva al tocar la firma Nox después de escrita
+  els.noxSvg.addEventListener("click", reigniteNoxEmbers);
+
   // Vinilo interactivo en tarjeta Lovers Rock (pausa/reanuda música)
   if (els.vinylDisc) {
     els.vinylDisc.addEventListener("click", () => {
@@ -1347,7 +1529,22 @@ function runTypewriter(text, onComplete) {
 }
 
 function revealExtrasAndWish() {
-  gsap.to(els.hiddenNotes, { opacity: 1, duration: 0.4 });
+  // Collage de 4 recuerdos con empalme ASCII continuo
+  if (els.memoryCollage) {
+    gsap.to(els.memoryCollage, { opacity: 1, duration: 0.55, ease: "power2.out" });
+    document.querySelectorAll(".collage-polaroid").forEach((card, idx) => {
+      setTimeout(() => {
+        materializeElementSeamless(card, {
+          palette: ["#ebcc75", "#e6d2ad", "#c83b4e"],
+          density: 11,
+          formDuration: 0.48,
+          dissolveDuration: 0.4
+        });
+      }, idx * 190);
+    });
+  }
+
+  gsap.to(els.hiddenNotes, { opacity: 1, duration: 0.4, delay: 0.55 });
   document.querySelectorAll(".note-seal").forEach((seal, idx) => {
     setTimeout(() => {
       materializeElementSeamless(seal, {
@@ -1356,7 +1553,7 @@ function revealExtrasAndWish() {
         formDuration: 0.42,
         dissolveDuration: 0.35
       });
-    }, idx * 180);
+    }, 580 + idx * 180);
   });
 
   gsap.to(els.tactileStamps, {
@@ -1613,8 +1810,12 @@ function init() {
   els.secretBackdrop.addEventListener("click", closeSecretWish);
 
   document.addEventListener("keydown", (evt) => {
-    if (evt.key === "Escape" && els.secretModal.classList.contains("is-open")) {
-      closeSecretWish();
+    if (evt.key === "Escape") {
+      if (els.photoLightbox.classList.contains("is-open")) {
+        els.lightboxClose.click();
+      } else if (els.secretModal.classList.contains("is-open")) {
+        closeSecretWish();
+      }
     }
   });
 }

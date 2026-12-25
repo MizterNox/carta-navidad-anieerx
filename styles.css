@@ -615,6 +615,98 @@ body {
   transform: scale(1) rotate(-1.6deg);
 }
 
+/* Collage Vintage de Recuerdos (2x2 sin superposiciones) */
+.memory-collage {
+  margin: 18px 0 24px;
+  text-align: center;
+  opacity: 0;
+  position: relative;
+  z-index: 4;
+}
+
+.collage-heading {
+  font-size: 0.92rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--burgundy);
+  margin-bottom: 6px;
+}
+
+.collage-quote {
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.62;
+  color: var(--ink-soft);
+  max-width: 490px;
+  margin: 0 auto 18px;
+}
+
+.collage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 3.5vw, 22px);
+  max-width: 470px;
+  margin: 0 auto;
+  padding: 6px 4px;
+}
+
+.collage-polaroid {
+  position: relative;
+  border: none;
+  background: #fbf5e8;
+  padding: 7px 7px 10px;
+  border-radius: 4px;
+  box-shadow: 0 10px 22px rgba(47, 31, 23, 0.28);
+  cursor: pointer;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.collage-polaroid img {
+  width: 100%;
+  aspect-ratio: 4 / 4.4;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 2px;
+  display: block;
+  filter: sepia(0.1) contrast(1.03);
+}
+
+.collage-polaroid span:last-child {
+  margin-top: 7px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.mini-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 48px;
+  height: 14px;
+  background: rgba(197, 155, 39, 0.44);
+  border-left: 1px dashed rgba(109, 76, 51, 0.3);
+  border-right: 1px dashed rgba(109, 76, 51, 0.3);
+  pointer-events: none;
+}
+
+.cp-1 { transform: rotate(-2.4deg); }
+.cp-2 { transform: rotate(2.1deg); }
+.cp-3 { transform: rotate(1.7deg); }
+.cp-4 { transform: rotate(-2deg); }
+
+.collage-polaroid:hover {
+  transform: scale(1.04) rotate(0deg);
+  box-shadow: 0 14px 28px rgba(139, 35, 50, 0.3);
+  z-index: 6;
+}
+
 /* 3 Hidden Notes */
 .hidden-notes { margin-top: 16px; text-align: center; opacity: 0; position: relative; z-index: 4; }
 .notes-heading { font-size: 0.92rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 12px; }
@@ -728,7 +820,8 @@ body {
 }
 .signature-block { display: flex; flex-direction: column; align-items: flex-end; opacity: 0; margin-left: auto; }
 .signature-closing { font-style: italic; font-size: 1.06rem; color: var(--ink-soft); margin-bottom: -8px; text-align: right; }
-.nox-signature { width: clamp(175px, 44vw, 240px); height: auto; overflow: visible; }
+.nox-signature { width: clamp(175px, 44vw, 240px); height: auto; overflow: visible; cursor: pointer; transition: filter 0.3s ease; }
+.nox-signature:hover { filter: drop-shadow(0 0 8px rgba(255, 130, 30, 0.45)); }
 
 .wish-cta-wrap { display: flex; flex-direction: column; align-items: center; opacity: 0; transform: translateY(12px); pointer-events: none; margin-top: 4px; }
 .wish-cta-wrap.is-visible { pointer-events: auto; }
@@ -1016,6 +1109,128 @@ body {
 .tv-sticker-rose { position: absolute; bottom: 8px; left: 8px; width: 42px; opacity: 0.72; pointer-events: none; z-index: 1; animation: gentleSway 6.5s ease-in-out infinite; }
 .tv-sticker-moon { position: absolute; top: 10px; left: 10px; width: 34px; opacity: 0.55; pointer-events: none; z-index: 1; animation: gentleSway 7.5s ease-in-out -2s infinite; }
 
+/* Match Musical Spotify aparte dentro de Lovers Rock */
+.spotify-match-card {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(84, 58, 168, 0.26) 0%, rgba(232, 67, 147, 0.14) 100%);
+  border: 1px solid rgba(154, 134, 248, 0.42);
+  text-align: left;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.spotify-match-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 96px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(96, 68, 200, 0.45);
+  transition: transform 0.25s ease;
+}
+
+.spotify-match-btn:hover { transform: scale(1.05); }
+
+.spotify-match-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.spotify-match-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spotify-tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: #b8a4ff;
+}
+
+.spotify-note {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: rgba(244, 236, 247, 0.9);
+}
+
+/* Lightbox de fotos */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photo-lightbox.is-open { pointer-events: auto; }
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 5, 6, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox-frame {
+  position: relative;
+  z-index: 2;
+  max-width: min(90vw, 420px);
+  background: #fbf5e8;
+  padding: 12px 12px 16px;
+  border-radius: 6px;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.85);
+  text-align: center;
+}
+
+.lightbox-frame img {
+  max-width: 100%;
+  max-height: 70svh;
+  object-fit: contain;
+  border-radius: 3px;
+  display: block;
+  margin: 0 auto;
+}
+
+.lightbox-frame figcaption {
+  margin-top: 10px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-light);
+  background: var(--burgundy);
+  color: #fff;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
 .sparkle-particle {
   position: fixed;
   width: 8px;
@@ -1041,4 +1256,6 @@ body {
   .tv-scrapbook-grid { grid-template-columns: 1fr; gap: 18px; }
   .polaroid-flip-scene { max-width: 215px; margin: 0 auto; }
   .mini-player { max-width: 255px; margin: 0 auto; }
+  .spotify-match-card { flex-direction: column; text-align: center; }
+  .spotify-match-btn { width: 132px; }
 }

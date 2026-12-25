@@ -239,6 +239,34 @@
           <div class="fold-panel fold-bottom" id="fold-bottom">
             <div class="fold-crease crease-bottom" id="crease-bottom" aria-hidden="true"></div>
 
+            <!-- Collage Vintage de Recuerdos -->
+            <section class="memory-collage" id="memory-collage" aria-label="Collage de recuerdos">
+              <p class="collage-heading">✦ Pequeños instantes contigo ✦</p>
+              <p class="collage-quote">No necesito mil palabras para explicar lo que siento; basta mirar estos instantes contigo para recordar que mi lugar favorito siempre es a tu lado.</p>
+              <div class="collage-grid">
+                <button class="collage-polaroid cp-1" type="button" data-img="img/recuerdo-1.jpg" data-caption="nuestros detalles ✦">
+                  <span class="mini-tape" aria-hidden="true"></span>
+                  <img src="img/recuerdo-1.jpg" alt="Pequeña cámara plateada de recuerdo" loading="lazy" />
+                  <span>nuestros detalles</span>
+                </button>
+                <button class="collage-polaroid cp-2" type="button" data-img="img/recuerdo-2.jpg" data-caption="mi refugio favorito ♡">
+                  <span class="mini-tape" aria-hidden="true"></span>
+                  <img src="img/recuerdo-2.jpg" alt="Selfie juntos apoyados" loading="lazy" />
+                  <span>mi refugio</span>
+                </button>
+                <button class="collage-polaroid cp-3" type="button" data-img="img/recuerdo-3.jpg" data-caption="tardes contigo ☾">
+                  <span class="mini-tape" aria-hidden="true"></span>
+                  <img src="img/recuerdo-3.jpg" alt="Selfie juntos en el pasto" loading="lazy" />
+                  <span>tardes contigo</span>
+                </button>
+                <button class="collage-polaroid cp-4" type="button" data-img="img/recuerdo-4.jpg" data-caption="siempre cerca de ti ♥">
+                  <span class="mini-tape" aria-hidden="true"></span>
+                  <img src="img/recuerdo-4.jpg" alt="Selfie cercana juntos" loading="lazy" />
+                  <span>siempre cerca</span>
+                </button>
+              </div>
+            </section>
+
             <!-- 3 notas secretas con empalme ASCII + decodificación -->
             <section class="hidden-notes" id="hidden-notes" aria-label="Notas secretas">
               <p class="notes-heading">✦ Tres pequeños secretos para ti ✦</p>
@@ -405,6 +433,17 @@
           </button>
         </div>
 
+        <!-- Match musical Spotify (recortado limpio aparte en la tarjeta Lovers Rock) -->
+        <div class="spotify-match-card">
+          <button class="spotify-match-btn" type="button" data-img="img/spotify-match.jpg" data-caption="Hasta la música sabe que encajamos ♪">
+            <img src="img/spotify-match.jpg" alt="Coincidencia musical Spotify Anieerx y JL" class="spotify-match-img" />
+          </button>
+          <div class="spotify-match-copy">
+            <span class="spotify-tag">♪ MATCH MUSICAL</span>
+            <p class="spotify-note">Hasta la música sabe que encajamos, Daniela. Cada canción que compartimos se vuelve un pedacito nuestro.</p>
+          </div>
+        </div>
+
         <p id="secret-message" class="secret-message"></p>
 
         <div class="tv-footer-note">
@@ -416,6 +455,16 @@
         <img src="stickers/moon-pink.png" alt="" class="tv-sticker-moon" aria-hidden="true" />
       </div>
     </section>
+
+    <!-- Lightbox interactivo para ampliar las fotos del collage -->
+    <div class="photo-lightbox" id="photo-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Vista ampliada de recuerdo">
+      <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+      <figure class="lightbox-frame" id="lightbox-frame">
+        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Cerrar foto">×</button>
+        <img id="lightbox-img" src="" alt="Recuerdo ampliado" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+    </div>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
